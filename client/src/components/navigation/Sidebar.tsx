@@ -1,6 +1,7 @@
-import { HeartPulse, LogIn, X } from 'lucide-react'
+import { HeartPulse, LogOut, X } from 'lucide-react'
 import { useEffect } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
 import { cn } from '../../utils/cn'
 import { PRIMARY_NAV_ITEMS } from './navItems'
 
@@ -10,6 +11,15 @@ interface SidebarProps {
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    onNavigate?.()
+    navigate('/login', { replace: true })
+  }
+
   return (
     <div className="flex h-full flex-col bg-navy-900 text-white">
       <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
@@ -58,14 +68,23 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="border-t border-white/10 p-4">
-        <Link
-          to="/login"
-          onClick={onNavigate}
+        {user ? (
+          <div className="mb-3 rounded-xl bg-navy-800/80 px-3 py-2.5">
+            <p className="truncate text-xs font-medium text-white">
+              {user.name}
+            </p>
+            <p className="truncate text-[11px] text-slate-300">{user.email}</p>
+          </div>
+        ) : null}
+
+        <button
+          type="button"
+          onClick={handleLogout}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-navy-800 px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-navy-700"
         >
-          <LogIn className="h-4 w-4" aria-hidden="true" />
-          <span>Sign In / Switch Account</span>
-        </Link>
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          <span>Sign Out</span>
+        </button>
         <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400">
           Screening &amp; nutrition guidance only — not medical diagnosis.
         </p>

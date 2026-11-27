@@ -1,5 +1,6 @@
-import { Menu, ShieldCheck } from 'lucide-react'
+import { Menu, ShieldCheck, UserCircle2 } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
 import { StatusBadge } from '../ui/StatusBadge'
 import { PRIMARY_NAV_ITEMS } from './navItems'
 
@@ -9,6 +10,7 @@ interface TopBarProps {
 
 export function TopBar({ onOpenMenu }: TopBarProps) {
   const { pathname } = useLocation()
+  const { user, isMockMode } = useAuth()
   const activeItem =
     PRIMARY_NAV_ITEMS.find((item) => pathname.startsWith(item.to)) ??
     PRIMARY_NAV_ITEMS[0]
@@ -36,10 +38,22 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2.5">
-          <StatusBadge tone="info">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Preview UI (Mock Mode)</span>
-          </StatusBadge>
+          {isMockMode ? (
+            <StatusBadge tone="info" className="hidden sm:inline-flex">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Mock Mode</span>
+            </StatusBadge>
+          ) : null}
+
+          {user ? (
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-navy-900">
+              <UserCircle2
+                className="h-4 w-4 text-brand-green-dark"
+                aria-hidden="true"
+              />
+              <span className="max-w-[120px] truncate">{user.name}</span>
+            </div>
+          ) : null}
         </div>
       </div>
     </header>
