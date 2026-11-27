@@ -1,0 +1,530 @@
+import {
+  AlertCircle,
+  CheckCircle2,
+  GitCompare,
+  Loader2,
+  ScanLine,
+  Upload,
+} from 'lucide-react'
+import { useEffect, useState, type ChangeEvent } from 'react'
+import { Card, CardBody, CardHeader } from '../components/ui/Card'
+import { StatePanel } from '../components/ui/StatePanel'
+import { StatusBadge } from '../components/ui/StatusBadge'
+import {
+  compareScannedProducts,
+  confirmFoodLabelScan,
+  listScans,
+  uploadFoodLabelScan,
+} from '../services/nutriDataService'
+import type {
+  LabelScan,
+  NutritionFields,
+  ProductComparisonResult,
+} from '../types/api'
+import { formatShortDate, getScoreTone } from '../utils/healthCalculations'
+
+const NUMERIC_FIELD_LABELS: Array<{
+  key: keyof Omit<NutritionFields, 'productName' | 'servingSize'>
+  label: string
+  unit: string
+}> = [
+  { key: 'calories', label: 'Calories', unit: 'kcal' },
+  { key: 'proteinG', label: 'Protein', unit: 'g' },
+  { key: 'carbohydratesG', label: 'Carbohydrates', unit: 'g' },
+  { key: 'totalFatG', label: 'Total Fat', unit: 'g' },
+  { key: 'saturatedFatG', label: 'Saturated Fat', unit: 'g' },
+  { key: 'transFatG', label: 'Trans Fat', unit: 'g' },
+  { key: 'totalSugarG', label: 'Total Sugar', unit: 'g' },
+  { key: 'addedSugarG', label: 'Added Sugar', unit: 'g' },
+  { key: 'sodiumMg', label: 'Sodium', unit: 'mg' },
+]
+
+export function NutriScanPage() {
+  const [scans, setScans] = useState<LabelScan[]>([])
+  const [activeScan, setActiveScan] = useState<LabelScan | null>(null)
+  const [editableFields, setEditableFields] = useState<NutritionFields | null>(
+    null,
+  )
+  const [selectedCompareIds, setSelectedCompareIds] = useState<string[]>([])
+  const [comparison, setComparison] = useState<ProductComparisonResult | null>(
+    null,
+  )
+
+  const [loading, setLoading] = useState(true)
+  const [uploading, setUploading] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    async function load() {
+      try {
+        const data = await listScans()
+        if (!active) return
+        setScans(data)
+        if (data.length > 0) {
+          setActiveScan(data[0])
+          setEditableFields(
+            data[0].confirmedNutrition ?? data[0].extractedNutrition,
+          )
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : 'Failed to load scans.',
+          )
+        }
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    void load()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  async function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    setError(null)
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Please upload a JPG, PNG, or WebP food-label image.')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image size must be 5 MB or smaller.')
+      return
+    }
+
+    setUploading(true)
+    try {
+      const scan = await uploadFoodLabelScan(file)
+      setScans((prev) => [scan, ...prev])
+      setActiveScan(scan)
+      setEditableFields({ ...scan.extractedNutrition })
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to extract food label.',
+      )
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  function updateNumericField(
+    key: keyof Omit<NutritionFields, 'productName' | 'servingSize'>,
+    raw: string,
+  ) {
+    if (!editableFields) return
+    if (raw.trim() === '') {
+      setEditableFields({ ...editableFields, [key]: null })
+      return
+    }
+    const parsed = Number(raw)
+    if (!Number.isNaN(parsed) && parsed >= 0) {
+      setEditableFields({ ...editableFields, [key]: parsed })
+    }
+  }
+
+  async function handleConfirmScan() {
+    if (!activeScan || !editableFields) return
+    setConfirming(true)
+    setError(null)
+    try {
+      const updated = await confirmFoodLabelScan(activeScan.id, editableFields)
+      setActiveScan(updated)
+      setEditableFields(updated.confirmedNutrition ?? updated.extractedNutrition)
+      setScans((prev) => prev.map((s) => (s.id === updated.id ? updated : s)))
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Could not confirm nutrition scan.',
+      )
+    } finally {
+      setConfirming(false)
+    }
+  }
+
+  function toggleCompareId(id: string) {
+    setSelectedCompareIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    )
+  }
+
+  async function handleCompare() {
+    if (selectedCompareIds.length < 2) {
+      setError('Select at least 2 confirmed products to compare.')
+      return
+    }
+    setError(null)
+    try {
+      const result = await compareScannedProducts(selectedCompareIds)
+      setComparison(result)
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to compare products.',
+      )
+    }
+  }
+
+  if (loading) {
+    return (
+      <StatePanel
+        variant="loading"
+        title="Loading NutriScan AI"
+        description="Fetching your scanned packaged food labels and scores."
+      />
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader
+          title="Upload Packaged Food Label"
+          subtitle="JPG, PNG, or WebP (max 5 MB). Missing label values remain null — never treated as 0."
+        />
+        <CardBody>
+          {error ? (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          ) : null}
+
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface px-6 py-8 text-center transition-colors hover:border-brand-green hover:bg-brand-green-soft/30">
+            {uploading ? (
+              <>
+                <Loader2 className="h-8 w-8 animate-spin text-brand-green-dark" />
+                <p className="mt-2 text-sm font-medium text-navy-900">
+                  Running OCR extraction...
+                </p>
+              </>
+            ) : (
+              <>
+                <Upload className="h-8 w-8 text-brand-green-dark" />
+                <p className="mt-2 text-sm font-medium text-navy-900">
+                  Click to select a food-label photo
+                </p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  Verify extracted nutrition values before calculating the score
+                </p>
+              </>
+            )}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => void handleFileSelect(e)}
+              disabled={uploading}
+              className="sr-only"
+            />
+          </label>
+        </CardBody>
+      </Card>
+
+      {activeScan && editableFields ? (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <Card className="lg:col-span-7">
+            <CardHeader
+              title="Verify Extracted Nutrition Values"
+              subtitle={`Scan date: ${formatShortDate(activeScan.createdAt)} · Leave blank if unavailable (stored as null)`}
+              action={
+                <StatusBadge
+                  tone={
+                    activeScan.status === 'confirmed' ? 'success' : 'warning'
+                  }
+                >
+                  {activeScan.status === 'confirmed'
+                    ? 'Confirmed'
+                    : 'Draft Review'}
+                </StatusBadge>
+              }
+            />
+            <CardBody className="space-y-4">
+              {activeScan.warnings.length > 0 ? (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                  {activeScan.warnings.map((w) => (
+                    <p key={w}>{w}</p>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-navy-900">
+                    Product Name
+                  </label>
+                  <input
+                    type="text"
+                    value={editableFields.productName ?? ''}
+                    onChange={(e) =>
+                      setEditableFields({
+                        ...editableFields,
+                        productName: e.target.value || null,
+                      })
+                    }
+                    className="mt-1 w-full rounded-xl border border-border px-3 py-2 text-sm focus:border-sky-accent focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-navy-900">
+                    Serving Size
+                  </label>
+                  <input
+                    type="text"
+                    value={editableFields.servingSize ?? ''}
+                    onChange={(e) =>
+                      setEditableFields({
+                        ...editableFields,
+                        servingSize: e.target.value || null,
+                      })
+                    }
+                    placeholder="e.g. 30 g"
+                    className="mt-1 w-full rounded-xl border border-border px-3 py-2 text-sm focus:border-sky-accent focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                {NUMERIC_FIELD_LABELS.map((field) => (
+                  <div key={field.key}>
+                    <label className="block text-xs font-medium text-navy-900">
+                      {field.label} ({field.unit})
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min={0}
+                      placeholder="Not on label (null)"
+                      value={editableFields[field.key] ?? ''}
+                      onChange={(e) =>
+                        updateNumericField(field.key, e.target.value)
+                      }
+                      className="mt-1 w-full rounded-xl border border-border px-3 py-2 text-sm focus:border-sky-accent focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                disabled={confirming}
+                onClick={() => void handleConfirmScan()}
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-green-dark disabled:opacity-60"
+              >
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {confirming
+                    ? 'Calculating Score...'
+                    : 'Confirm Values & Calculate Score'}
+                </span>
+              </button>
+            </CardBody>
+          </Card>
+
+          <Card className="lg:col-span-5">
+            <CardHeader
+              title="Nutrition Score Breakdown"
+              subtitle="Deterministic transparency"
+              action={
+                <ScanLine className="h-4 w-4 text-brand-green-dark" />
+              }
+            />
+            <CardBody className="space-y-4">
+              {activeScan.scoreBreakdown ? (
+                <>
+                  <div className="flex items-center justify-between rounded-2xl bg-surface p-4">
+                    <div>
+                      <p className="text-xs text-ink-muted">Overall Score</p>
+                      <p className="text-3xl font-bold text-navy-900">
+                        {activeScan.scoreBreakdown.score}
+                        <span className="text-sm font-normal text-ink-muted">
+                          /100
+                        </span>
+                      </p>
+                    </div>
+                    <StatusBadge
+                      tone={getScoreTone(activeScan.scoreBreakdown.grade)}
+                    >
+                      Grade {activeScan.scoreBreakdown.grade}
+                    </StatusBadge>
+                  </div>
+
+                  {activeScan.scoreBreakdown.positives.length > 0 ? (
+                    <div>
+                      <p className="text-xs font-semibold text-brand-green-dark">
+                        Positive Highlights
+                      </p>
+                      <ul className="mt-1.5 space-y-1 text-xs text-ink">
+                        {activeScan.scoreBreakdown.positives.map((p) => (
+                          <li key={p}>+ {p}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {activeScan.scoreBreakdown.concerns.length > 0 ? (
+                    <div>
+                      <p className="text-xs font-semibold text-rose-700">
+                        Nutritional Concerns
+                      </p>
+                      <ul className="mt-1.5 space-y-1 text-xs text-ink">
+                        {activeScan.scoreBreakdown.concerns.map((c) => (
+                          <li key={c}>- {c}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {activeScan.scoreBreakdown.missingFields.length > 0 ? (
+                    <p className="text-xs text-ink-muted">
+                      Missing fields (not scored as zero):{' '}
+                      {activeScan.scoreBreakdown.missingFields.join(', ')}
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <p className="text-sm text-ink-muted">
+                  Review and confirm the extracted fields on the left to compute
+                  the transparent nutrition score.
+                </p>
+              )}
+            </CardBody>
+          </Card>
+        </div>
+      ) : null}
+
+      <Card>
+        <CardHeader
+          title="Saved Scans & Product Comparison"
+          subtitle="Select 2 or more confirmed scans to compare side by side"
+          action={
+            <button
+              type="button"
+              onClick={() => void handleCompare()}
+              disabled={selectedCompareIds.length < 2}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-navy-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-navy-800 disabled:opacity-50"
+            >
+              <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Compare Selected ({selectedCompareIds.length})</span>
+            </button>
+          }
+        />
+        <CardBody className="space-y-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            {scans.map((scan) => {
+              const name =
+                scan.confirmedNutrition?.productName ??
+                scan.extractedNutrition.productName ??
+                'Unnamed Product'
+              const isSelected = selectedCompareIds.includes(scan.id)
+              return (
+                <div
+                  key={scan.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3.5"
+                >
+                  <label className="flex min-w-0 cursor-pointer items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      disabled={scan.status !== 'confirmed'}
+                      onChange={() => toggleCompareId(scan.id)}
+                      className="h-4 w-4 rounded border-border"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-navy-900">
+                        {name}
+                      </p>
+                      <p className="text-xs text-ink-muted">
+                        {formatShortDate(scan.createdAt)}
+                      </p>
+                    </div>
+                  </label>
+                  <div className="flex items-center gap-2">
+                    {scan.scoreBreakdown ? (
+                      <StatusBadge
+                        tone={getScoreTone(scan.scoreBreakdown.grade)}
+                      >
+                        {scan.scoreBreakdown.score}/100
+                      </StatusBadge>
+                    ) : (
+                      <StatusBadge tone="warning">Draft</StatusBadge>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveScan(scan)
+                        setEditableFields(
+                          scan.confirmedNutrition ?? scan.extractedNutrition,
+                        )
+                      }}
+                      className="text-xs font-medium text-sky-accent hover:underline"
+                    >
+                      Open
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {comparison ? (
+            <div className="rounded-2xl border border-blue-200 bg-sky-soft/60 p-4">
+              <p className="text-sm font-semibold text-navy-900">
+                Comparison Result
+              </p>
+              <p className="mt-1 text-xs text-navy-800">{comparison.summary}</p>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-blue-200 text-navy-900">
+                      <th className="py-2 pr-3">Product</th>
+                      <th className="py-2 pr-3">Score</th>
+                      <th className="py-2 pr-3">Calories</th>
+                      <th className="py-2 pr-3">Protein</th>
+                      <th className="py-2 pr-3">Sugar</th>
+                      <th className="py-2">Sodium</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparison.scans.map((s) => {
+                      const n = s.confirmedNutrition ?? s.extractedNutrition
+                      return (
+                        <tr key={s.id} className="border-b border-blue-100">
+                          <td className="py-2 pr-3 font-medium text-navy-900">
+                            {n.productName ?? 'Unnamed'}
+                            {comparison.winnerScanId === s.id
+                              ? ' (Top Choice)'
+                              : ''}
+                          </td>
+                          <td className="py-2 pr-3">
+                            {s.scoreBreakdown?.score ?? '—'}
+                          </td>
+                          <td className="py-2 pr-3">
+                            {n.calories ?? 'null'} kcal
+                          </td>
+                          <td className="py-2 pr-3">
+                            {n.proteinG ?? 'null'} g
+                          </td>
+                          <td className="py-2 pr-3">
+                            {n.totalSugarG ?? 'null'} g
+                          </td>
+                          <td className="py-2">{n.sodiumMg ?? 'null'} mg</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+        </CardBody>
+      </Card>
+    </div>
+  )
+}
