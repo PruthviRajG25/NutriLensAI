@@ -1,32 +1,39 @@
-# React + TypeScript + Vite
+# NutriLens AI — Frontend (`client/`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite web application for **NutriLens AI**.
 
-Currently, two official plugins are available:
+## Prerequisites & Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd client
+cp .env.example .env
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Available Scripts
+
+- `npm run dev` — Start Vite development server
+- `npm run build` — Run TypeScript type check (`tsc -b`) and build production bundle
+- `npm run lint` — Run Oxlint checks
+- `npm run preview` — Preview production build locally
+
+## Modular `src/` Folder Structure
+
+- `assets/` — Static images, logos, and icons imported by components
+- `components/` — Reusable UI primitives (cards, badges, alerts, form controls, state views)
+- `layouts/` — Page shell layouts (authenticated sidebar/topbar layout, auth layout)
+- `pages/` — Route-level screens (Dashboard, Auth, Profile & BMI, NutriScan, Lab Reports, Recommendations, Chatbot, Tracking)
+- `routes/` — React Router route definitions and protected-route wrappers
+- `services/` — Axios API client and domain service modules communicating only with `server/`
+- `hooks/` — Custom React hooks for shared state and data fetching
+- `context/` — React context providers (auth session, notifications)
+- `types/` — Shared TypeScript interfaces matching `docs/api-contract.md`
+- `utils/` — Pure formatting, validation, and UI helper functions
+
+## UI Testing Checklist
+
+- [ ] Desktop, tablet, and mobile responsive layouts render cleanly without overflow
+- [ ] Forms show clear inline validation and accessible labels
+- [ ] Loading, empty, error, and success states are handled on every data view
+- [ ] Protected routes redirect unauthenticated users cleanly
