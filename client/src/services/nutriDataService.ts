@@ -426,6 +426,62 @@ export async function uploadFoodLabelScan(file: File): Promise<LabelScan> {
   }
 }
 
+export async function lookupBarcodeScan(barcode: string): Promise<LabelScan> {
+  const clean = barcode.trim()
+  if (IS_MOCK_API) {
+    await new Promise((resolve) => setTimeout(resolve, 350))
+    const state = readMockState()
+    const scan: LabelScan = {
+      id: `scan-barcode-${Date.now()}`,
+      source: 'barcode',
+      barcode: clean,
+      status: 'draft',
+      extractedNutrition: {
+        productName: `Packaged Product (${clean})`,
+        servingSize: '100 g',
+        calories: 320,
+        proteinG: 8.5,
+        carbohydratesG: 54.0,
+        totalFatG: 7.2,
+        saturatedFatG: 2.1,
+        transFatG: null,
+        totalSugarG: 12.0,
+        addedSugarG: null,
+        sodiumMg: 190,
+      },
+      micronutrients: {
+        vitaminA_ug: null,
+        vitaminC_mg: 4.5,
+        vitaminD_ug: null,
+        calcium_mg: 80,
+        iron_mg: 2.4,
+        potassium_mg: 210,
+      },
+      confirmedNutrition: null,
+      ingredients: ['Whole wheat flour', 'Vegetable oil', 'Sugar'],
+      allergens: ['gluten'],
+      scoreBreakdown: null,
+      confidence: 1,
+      warnings: [
+        'Preview barcode mode: connect backend for live Open Food Facts lookup.',
+      ],
+      createdAt: new Date().toISOString(),
+    }
+    state.scans.unshift(scan)
+    writeMockState(state)
+    return scan
+  }
+  try {
+    const { data } = await apiClient.post<{
+      success: boolean
+      data: { scan: LabelScan }
+    }>('/nutriscan/barcode', { barcode: clean })
+    return data.data.scan
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error))
+  }
+}
+
 export async function confirmFoodLabelScan(
   scanId: string,
   confirmedNutrition: NutritionFields,

@@ -1,19 +1,27 @@
 import type { NextFunction, Response } from 'express'
 import mongoose from 'mongoose'
 import { extractFoodLabelWithAi } from '../integrations/aiServiceClient.js'
+import { lookupOpenFoodFactsBarcode } from '../integrations/openFoodFactsClient.js'
 import { LabelScanModel, type ILabelScan } from '../models/LabelScan.js'
 import { ProductModel } from '../models/Product.js'
 import type { AuthenticatedRequest } from '../types/auth.js'
 import { AppError } from '../utils/AppError.js'
 import { calculateNutritionScore } from '../utils/healthLogic.js'
-import { compareScansSchema, confirmScanSchema } from '../validators/schemas.js'
+import {
+  barcodeLookupSchema,
+  compareScansSchema,
+  confirmScanSchema,
+} from '../validators/schemas.js'
 
 function toScanDto(scan: ILabelScan) {
   return {
     id: scan.id,
+    source: scan.source ?? 'ocr',
+    barcode: scan.barcode ?? null,
     status: scan.status,
     extractedNutrition: scan.extractedNutrition,
     confirmedNutrition: scan.confirmedNutrition,
+    micronutrients: scan.micronutrients ?? null,
     ingredients: scan.ingredients,
     allergens: scan.allergens,
     scoreBreakdown: scan.scoreBreakdown,
@@ -53,14 +61,53 @@ export async function uploadScan(
 
     const scan = await LabelScanModel.create({
       userId,
+      source: 'ocr',
+      barcode: null,
       status: 'draft',
       extractedNutrition: extracted.extractedNutrition,
       confirmedNutrition: null,
+      micronutrients: null,
       ingredients: extracted.ingredients ?? [],
       allergens: extracted.allergens ?? [],
       scoreBreakdown: null,
       confidence: extracted.confidence ?? null,
       warnings: extracted.warnings ?? [],
+    })
+
+    res.status(201).json({
+      success: true,
+      data: { scan: toScanDto(scan) },
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
+export async function lookupBarcode(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.user?.id
+    if (!userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.')
+
+    const parsed = barcodeLookupSchema.parse(req.body)
+    const mapped = await lookupOpenFoodFactsBarcode(parsed.barcode)
+
+    const scan = await LabelScanModel.create({
+      userId,
+      source: 'barcode',
+      barcode: mapped.barcode,
+      status: 'draft',
+      extractedNutrition: mapped.extractedNutrition,
+      confirmedNutrition: null,
+      micronutrients: mapped.micronutrients,
+      ingredients: mapped.ingredients,
+      allergens: mapped.allergens,
+      scoreBreakdown: null,
+      confidence: 1.0,
+      warnings: mapped.warnings,
     })
 
     res.status(201).json({

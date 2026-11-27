@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mapOpenFoodFactsProduct } from '../src/integrations/openFoodFactsClient.ts'
 import {
   calculateBmi,
   calculateNutritionScore,
@@ -71,4 +72,32 @@ test('rankAllergySafeFoods strictly excludes foods containing user allergies', (
   )
   assert.equal(ranked.length, 1)
   assert.equal(ranked[0].foodId, 'f2')
+})
+
+test('mapOpenFoodFactsProduct converts sodium g to mg and keeps missing vitamins null', () => {
+  const mapped = mapOpenFoodFactsProduct('3017620422003', {
+    status: 1,
+    product: {
+      product_name: 'Nutella',
+      brands: 'Ferrero',
+      allergens_tags: ['en:milk', 'en:nuts'],
+      ingredients_text: 'sugar, palm oil, hazelnuts',
+      nutriments: {
+        'energy-kcal_100g': 539,
+        proteins_100g: 6.3,
+        carbohydrates_100g: 57.5,
+        fat_100g: 30.9,
+        'saturated-fat_100g': 10.6,
+        sugars_100g: 56.3,
+        sodium_100g: 0.0428,
+        sodium_unit: 'g',
+      },
+    },
+  })
+
+  assert.equal(mapped.extractedNutrition.calories, 539)
+  assert.equal(mapped.extractedNutrition.sodiumMg, 42.8)
+  assert.equal(mapped.extractedNutrition.transFatG, null)
+  assert.equal(mapped.micronutrients.vitaminC_mg, null)
+  assert.deepEqual(mapped.allergens, ['milk', 'nuts'])
 })

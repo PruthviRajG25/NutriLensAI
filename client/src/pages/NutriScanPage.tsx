@@ -1,12 +1,16 @@
 import {
   AlertCircle,
+  Barcode,
+  Camera,
   CheckCircle2,
   GitCompare,
   Loader2,
   ScanLine,
+  Search,
   Upload,
 } from 'lucide-react'
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { BarcodeScannerModal } from '../components/nutriscan/BarcodeScannerModal'
 import { Card, CardBody, CardHeader } from '../components/ui/Card'
 import { StatePanel } from '../components/ui/StatePanel'
 import { StatusBadge } from '../components/ui/StatusBadge'
@@ -14,6 +18,7 @@ import {
   compareScannedProducts,
   confirmFoodLabelScan,
   listScans,
+  lookupBarcodeScan,
   uploadFoodLabelScan,
 } from '../services/nutriDataService'
 import type {
@@ -52,6 +57,9 @@ export function NutriScanPage() {
 
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
+  const [lookingUpBarcode, setLookingUpBarcode] = useState(false)
+  const [scannerOpen, setScannerOpen] = useState(false)
+  const [barcodeInput, setBarcodeInput] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -112,6 +120,36 @@ export function NutriScanPage() {
     } finally {
       setUploading(false)
     }
+  }
+
+  async function runBarcodeLookup(code: string) {
+    const clean = code.trim()
+    if (!/^\d{8,14}$/.test(clean)) {
+      setError('Enter a valid 8 to 14 digit product barcode (EAN/UPC).')
+      return
+    }
+    setError(null)
+    setLookingUpBarcode(true)
+    try {
+      const scan = await lookupBarcodeScan(clean)
+      setScans((prev) => [scan, ...prev])
+      setActiveScan(scan)
+      setEditableFields({ ...scan.extractedNutrition })
+      setBarcodeInput(clean)
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Barcode lookup failed. Try uploading a label photo instead.',
+      )
+    } finally {
+      setLookingUpBarcode(false)
+    }
+  }
+
+  function handleBarcodeSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void runBarcodeLookup(barcodeInput)
   }
 
   function updateNumericField(
@@ -181,51 +219,112 @@ export function NutriScanPage() {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader
-          title="Upload Packaged Food Label"
-          subtitle="JPG, PNG, or WebP (max 5 MB). Missing label values remain null — never treated as 0."
+      {scannerOpen ? (
+        <BarcodeScannerModal
+          onDetected={(code) => {
+            setScannerOpen(false)
+            void runBarcodeLookup(code)
+          }}
+          onClose={() => setScannerOpen(false)}
         />
-        <CardBody>
-          {error ? (
-            <div
-              role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          ) : null}
+      ) : null}
 
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface px-6 py-8 text-center transition-colors hover:border-brand-green hover:bg-brand-green-soft/30">
-            {uploading ? (
-              <>
-                <Loader2 className="h-8 w-8 animate-spin text-brand-green-dark" />
-                <p className="mt-2 text-sm font-medium text-navy-900">
-                  Running OCR extraction...
-                </p>
-              </>
-            ) : (
-              <>
-                <Upload className="h-8 w-8 text-brand-green-dark" />
-                <p className="mt-2 text-sm font-medium text-navy-900">
-                  Click to select a food-label photo
-                </p>
-                <p className="mt-1 text-xs text-ink-muted">
-                  Verify extracted nutrition values before calculating the score
-                </p>
-              </>
-            )}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => void handleFileSelect(e)}
-              disabled={uploading}
-              className="sr-only"
-            />
-          </label>
-        </CardBody>
-      </Card>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="Scan Product Barcode (India & Global)"
+            subtitle="Look up packaged foods via Open Food Facts (EAN-13 / UPC)"
+            action={
+              <Barcode className="h-4 w-4 text-brand-green-dark" />
+            }
+          />
+          <CardBody className="space-y-4">
+            <form onSubmit={handleBarcodeSubmit} className="flex gap-2">
+              <input
+                type="text"
+                inputMode="numeric"
+                value={barcodeInput}
+                onChange={(e) => setBarcodeInput(e.target.value)}
+                placeholder="e.g. 8901058851571 or 3017620422003"
+                className="flex-1 rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm focus:border-sky-accent focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={lookingUpBarcode}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-navy-800 disabled:opacity-60"
+              >
+                {lookingUpBarcode ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
+                <span>Lookup</span>
+              </button>
+            </form>
+
+            <button
+              type="button"
+              disabled={lookingUpBarcode}
+              onClick={() => setScannerOpen(true)}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-brand-green-soft px-4 py-2.5 text-sm font-medium text-brand-green-dark transition-colors hover:bg-emerald-100 disabled:opacity-60"
+            >
+              <Camera className="h-4 w-4" />
+              <span>Scan Barcode with Camera or Image</span>
+            </button>
+
+            <p className="text-[11px] text-ink-muted">
+              Powered by Open Food Facts (ODbL). If a local item is missing,
+              use the label photo OCR uploader next to it.
+            </p>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="Upload Packaged Food Label (OCR)"
+            subtitle="JPG, PNG, or WebP (max 5 MB). Missing values stay null — never 0."
+          />
+          <CardBody>
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface px-6 py-6 text-center transition-colors hover:border-brand-green hover:bg-brand-green-soft/30">
+              {uploading ? (
+                <>
+                  <Loader2 className="h-8 w-8 animate-spin text-brand-green-dark" />
+                  <p className="mt-2 text-sm font-medium text-navy-900">
+                    Running OCR extraction...
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Upload className="h-8 w-8 text-brand-green-dark" />
+                  <p className="mt-2 text-sm font-medium text-navy-900">
+                    Click to select a food-label photo
+                  </p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    Verify extracted nutrition values before calculating the score
+                  </p>
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => void handleFileSelect(e)}
+                disabled={uploading}
+                className="sr-only"
+              />
+            </label>
+          </CardBody>
+        </Card>
+      </div>
+
+      {error ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      ) : null}
 
       {activeScan && editableFields ? (
         <div className="grid gap-6 lg:grid-cols-12">
@@ -394,6 +493,41 @@ export function NutriScanPage() {
                   the transparent nutrition score.
                 </p>
               )}
+
+              {activeScan.micronutrients ? (
+                <div className="border-t border-border pt-3">
+                  <p className="text-xs font-semibold text-navy-900">
+                    Vitamins &amp; Minerals
+                  </p>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                    {[
+                      ['Vitamin A', activeScan.micronutrients.vitaminA_ug, 'µg'],
+                      ['Vitamin C', activeScan.micronutrients.vitaminC_mg, 'mg'],
+                      ['Vitamin D', activeScan.micronutrients.vitaminD_ug, 'µg'],
+                      ['Calcium', activeScan.micronutrients.calcium_mg, 'mg'],
+                      ['Iron', activeScan.micronutrients.iron_mg, 'mg'],
+                      ['Potassium', activeScan.micronutrients.potassium_mg, 'mg'],
+                    ].map(([label, val, unit]) => (
+                      <div
+                        key={String(label)}
+                        className="flex justify-between rounded-lg bg-surface px-2.5 py-1.5"
+                      >
+                        <span className="text-ink-muted">{label}</span>
+                        <span className="font-medium text-navy-900">
+                          {val !== null ? `${val} ${unit}` : 'null'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {activeScan.source === 'barcode' ? (
+                <p className="border-t border-border pt-3 text-[11px] text-ink-muted">
+                  Barcode {activeScan.barcode} · Data sourced from Open Food
+                  Facts (ODbL).
+                </p>
+              ) : null}
             </CardBody>
           </Card>
         </div>

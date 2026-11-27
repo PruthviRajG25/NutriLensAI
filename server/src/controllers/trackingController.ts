@@ -62,9 +62,12 @@ export async function getTrends(
         weightHistory: historyPoints,
         recentScans: scans.map((s) => ({
           id: s.id,
+          source: s.source ?? 'ocr',
+          barcode: s.barcode ?? null,
           status: s.status,
           extractedNutrition: s.extractedNutrition,
           confirmedNutrition: s.confirmedNutrition,
+          micronutrients: s.micronutrients ?? null,
           ingredients: s.ingredients,
           allergens: s.allergens,
           scoreBreakdown: s.scoreBreakdown,

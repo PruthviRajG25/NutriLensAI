@@ -6,6 +6,7 @@ import {
   compareScans,
   confirmScan,
   getScan,
+  lookupBarcode,
   uploadScan,
 } from '../controllers/nutriScanController.js'
 import {
@@ -77,6 +78,7 @@ apiRouter.post(
   uploadImageMiddleware.single('image'),
   uploadScan,
 )
+apiRouter.post('/nutriscan/barcode', requireAuth, aiActionLimiter, lookupBarcode)
 apiRouter.get('/nutriscan/scans/:id', requireAuth, getScan)
 apiRouter.post('/nutriscan/scans/:id/confirm', requireAuth, confirmScan)
 apiRouter.post('/nutriscan/compare', requireAuth, compareScans)

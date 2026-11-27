@@ -55,6 +55,13 @@ export const compareScansSchema = z.object({
   scanIds: z.array(z.string().trim().min(1)).min(2).max(4),
 })
 
+export const barcodeLookupSchema = z.object({
+  barcode: z
+    .string()
+    .trim()
+    .regex(/^\d{8,14}$/, 'Barcode must be 8 to 14 digits (EAN/UPC).'),
+})
+
 export const generateRecommendationsSchema = z.object({
   dietaryFilter: z.string().trim().max(50).optional(),
 })

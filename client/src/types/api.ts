@@ -82,11 +82,23 @@ export interface NutritionScoreBreakdown {
   missingFields: string[]
 }
 
+export interface MicronutrientFields {
+  vitaminA_ug: number | null
+  vitaminC_mg: number | null
+  vitaminD_ug: number | null
+  calcium_mg: number | null
+  iron_mg: number | null
+  potassium_mg: number | null
+}
+
 export interface LabelScan {
   id: string
+  source?: 'ocr' | 'barcode'
+  barcode?: string | null
   status: 'draft' | 'confirmed'
   extractedNutrition: NutritionFields
   confirmedNutrition: NutritionFields | null
+  micronutrients?: MicronutrientFields | null
   ingredients: string[]
   allergens: string[]
   scoreBreakdown: NutritionScoreBreakdown | null
