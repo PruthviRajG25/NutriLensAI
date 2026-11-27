@@ -18,6 +18,23 @@ export interface AuthUser {
   email: string
 }
 
+export interface LoginPayload {
+  email: string
+  password: string
+}
+
+export interface RegisterPayload {
+  name: string
+  email: string
+  password: string
+}
+
+export interface AuthResult {
+  user: AuthUser
+  token: string | null
+  isMock: boolean
+}
+
 export interface NutritionFields {
   productName: string | null
   servingSize: string | null
