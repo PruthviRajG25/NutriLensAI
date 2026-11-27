@@ -1,0 +1,96 @@
+import axios from 'axios'
+import FormData from 'form-data'
+import { env } from '../config/env.js'
+import type { NutritionFieldSet } from '../utils/healthLogic.js'
+
+const aiHttp = axios.create({
+  baseURL: env.aiServiceUrl,
+  timeout: env.aiServiceTimeoutMs,
+})
+
+export interface AiFoodLabelResponse {
+  extractedNutrition: NutritionFieldSet
+  ingredients: string[]
+  allergens: string[]
+  confidence: number | null
+  warnings: string[]
+}
+
+export interface AiLabReportResponse {
+  reportDate: string | null
+  extractionMethod: 'pymupdf' | 'tesseract'
+  markers: Array<{
+    markerName: string
+    value: string | null
+    unit: string | null
+    referenceRange: string | null
+    uncertain: boolean
+  }>
+  warnings: string[]
+}
+
+export interface AiChatResponse {
+  answer: string
+  sources: Array<{ title: string; organization: string; snippet: string }>
+  disclaimer: string
+}
+
+export async function extractFoodLabelWithAi(
+  buffer: Buffer,
+  filename: string,
+  mimetype: string,
+): Promise<AiFoodLabelResponse> {
+  const form = new FormData()
+  form.append('file', buffer, { filename, contentType: mimetype })
+  const { data } = await aiHttp.post<AiFoodLabelResponse>(
+    '/extract/food-label',
+    form,
+    { headers: form.getHeaders() },
+  )
+  return data
+}
+
+export async function extractLabReportWithAi(
+  buffer: Buffer,
+  filename: string,
+  mimetype: string,
+): Promise<AiLabReportResponse> {
+  const form = new FormData()
+  form.append('file', buffer, { filename, contentType: mimetype })
+  const { data } = await aiHttp.post<AiLabReportResponse>(
+    '/extract/lab-report',
+    form,
+    { headers: form.getHeaders() },
+  )
+  return data
+}
+
+export async function explainNutritionWithAi(payload: {
+  topic: string
+  items: Array<{ name: string; score: number; reason: string }>
+  goals: string[]
+}): Promise<{ summary: string; explanations: Record<string, string> } | null> {
+  try {
+    const { data } = await aiHttp.post<{
+      summary: string
+      explanations: Record<string, string>
+    }>('/explain/nutrition', payload, { timeout: 6000 })
+    return data
+  } catch {
+    // Graceful fallback: recommendations must still work deterministically if AI explanation service is unreachable.
+    return null
+  }
+}
+
+export async function askChatbotWithAi(payload: {
+  message: string
+  userContext: {
+    dietaryPreferences: string[]
+    allergies: string[]
+    healthGoals: string[]
+  }
+  history: Array<{ role: 'user' | 'assistant'; content: string }>
+}): Promise<AiChatResponse> {
+  const { data } = await aiHttp.post<AiChatResponse>('/chat', payload)
+  return data
+}

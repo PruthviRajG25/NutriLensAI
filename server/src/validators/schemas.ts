@@ -1,0 +1,81 @@
+import { z } from 'zod'
+
+export const registerSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(255),
+  password: z
+    .string()
+    .min(8)
+    .max(128)
+    .regex(/[A-Za-z]/, 'Password must contain at least one letter')
+    .regex(/\d/, 'Password must contain at least one number'),
+})
+
+export const loginSchema = z.object({
+  email: z.string().trim().email().max(255),
+  password: z.string().min(1).max(128),
+})
+
+export const updateProfileSchema = z.object({
+  age: z.number().int().min(10).max(120).nullable().optional(),
+  heightCm: z.number().min(80).max(250).nullable().optional(),
+  weightKg: z.number().min(20).max(300).nullable().optional(),
+  activityLevel: z
+    .enum(['sedentary', 'light', 'moderate', 'active', 'very_active'])
+    .optional(),
+  dietaryPreferences: z.array(z.string().trim().min(1).max(50)).max(20).optional(),
+  allergies: z.array(z.string().trim().min(1).max(50)).max(20).optional(),
+  healthGoals: z.array(z.string().trim().min(1).max(80)).max(15).optional(),
+})
+
+export const bmiSchema = z.object({
+  heightCm: z.number().min(80).max(250),
+  weightKg: z.number().min(20).max(300),
+})
+
+const nullableNonNegative = z.number().min(0).max(100000).nullable()
+
+export const confirmScanSchema = z.object({
+  confirmedNutrition: z.object({
+    productName: z.string().trim().min(1).max(150).nullable(),
+    servingSize: z.string().trim().min(1).max(60).nullable(),
+    calories: nullableNonNegative,
+    proteinG: nullableNonNegative,
+    carbohydratesG: nullableNonNegative,
+    totalFatG: nullableNonNegative,
+    saturatedFatG: nullableNonNegative,
+    transFatG: nullableNonNegative,
+    totalSugarG: nullableNonNegative,
+    addedSugarG: nullableNonNegative,
+    sodiumMg: nullableNonNegative,
+  }),
+})
+
+export const compareScansSchema = z.object({
+  scanIds: z.array(z.string().trim().min(1)).min(2).max(4),
+})
+
+export const generateRecommendationsSchema = z.object({
+  dietaryFilter: z.string().trim().max(50).optional(),
+})
+
+export const confirmReportSchema = z.object({
+  markers: z
+    .array(
+      z.object({
+        id: z.string().trim().min(1),
+        markerName: z.string().trim().min(1).max(120),
+        value: z.string().trim().max(60).nullable(),
+        unit: z.string().trim().max(40).nullable(),
+        referenceRange: z.string().trim().max(80).nullable(),
+        uncertain: z.boolean().optional(),
+      }),
+    )
+    .min(1)
+    .max(100),
+})
+
+export const chatSchema = z.object({
+  sessionId: z.string().trim().min(1).optional(),
+  message: z.string().trim().min(1).max(800),
+})
