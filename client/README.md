@@ -13,27 +13,21 @@ npm run dev
 
 ## Available Scripts
 
-- `npm run dev` — Start Vite development server
+- `npm run dev` — Start Vite development server (`http://localhost:5173`, proxies `/api` to `http://localhost:5000`)
 - `npm run build` — Run TypeScript type check (`tsc -b`) and build production bundle
 - `npm run lint` — Run Oxlint checks
+- `npm run test` — Run frontend utility tests using Node test runner
 - `npm run preview` — Preview production build locally
 
 ## Modular `src/` Folder Structure
 
 - `assets/` — Static images, logos, and icons imported by components
-- `components/` — Reusable UI primitives (cards, badges, alerts, form controls, state views)
-- `layouts/` — Page shell layouts (authenticated sidebar/topbar layout, auth layout)
-- `pages/` — Route-level screens (Dashboard, Auth, Profile & BMI, NutriScan, Lab Reports, Recommendations, Chatbot, Tracking)
-- `routes/` — React Router route definitions and protected-route wrappers
-- `services/` — Axios API client and domain service modules communicating only with `server/`
-- `hooks/` — Custom React hooks for shared state and data fetching
-- `context/` — React context providers (auth session, notifications)
+- `components/` — Reusable UI primitives (`ui/`), navigation (`navigation/`), and auth shell (`auth/`)
+- `layouts/` — Main authenticated `DashboardLayout` shell
+- `pages/` — Screens for Login, Register, Dashboard, Health Profile & BMI, NutriScan AI, Lab Reports, Recommendations, AI Chatbot, and Tracking
+- `routes/` — React Router configuration (`AppRouter.tsx`) and `ProtectedRoute` / `PublicOnlyRoute`
+- `services/` — Axios API client (`apiClient.ts`), `authService.ts`, and `nutriDataService.ts`
+- `hooks/` — `useAuth` hook
+- `context/` — `AuthContext` provider and context definition
 - `types/` — Shared TypeScript interfaces matching `docs/api-contract.md`
-- `utils/` — Pure formatting, validation, and UI helper functions
-
-## UI Testing Checklist
-
-- [ ] Desktop, tablet, and mobile responsive layouts render cleanly without overflow
-- [ ] Forms show clear inline validation and accessible labels
-- [ ] Loading, empty, error, and success states are handled on every data view
-- [ ] Protected routes redirect unauthenticated users cleanly
+- `utils/` — Pure helpers (`cn.ts`, `healthCalculations.ts`)
