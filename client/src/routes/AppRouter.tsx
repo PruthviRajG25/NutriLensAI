@@ -3,6 +3,7 @@ import { AuthProvider } from '../context/AuthContext'
 import { DashboardLayout } from '../layouts/DashboardLayout'
 import { ChatPage } from '../pages/ChatPage'
 import { DashboardPage } from '../pages/DashboardPage'
+import { LandingPage } from '../pages/LandingPage'
 import { LoginPage } from '../pages/LoginPage'
 import { NutriScanPage } from '../pages/NutriScanPage'
 import { ProfilePage } from '../pages/ProfilePage'
@@ -34,8 +35,8 @@ export function AppRouter() {
             </Route>
           </Route>
 
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
