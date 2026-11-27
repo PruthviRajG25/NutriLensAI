@@ -7,11 +7,10 @@ import type {
 import { apiClient, getApiErrorMessage } from './apiClient'
 
 const MOCK_USERS_KEY = 'nutrilens_mock_users'
-const MOCK_SESSION_KEY = 'nutrilens_mock_session'
+const AUTH_SESSION_KEY = 'nutrilens_auth_session'
 
 /**
- * Frontend runs in temporary mock mode until the Node.js backend is connected in Milestone 11.
- * Set VITE_USE_MOCK_API=false in .env once the Express API is running.
+ * Set VITE_USE_MOCK_API=false in client/.env to talk directly to the Node.js Express API.
  */
 export const IS_MOCK_API = import.meta.env.VITE_USE_MOCK_API !== 'false'
 
@@ -20,6 +19,12 @@ interface StoredMockUser {
   name: string
   email: string
   password: string
+}
+
+interface StoredSession {
+  user: AuthUser
+  token: string | null
+  isMock: boolean
 }
 
 const DEFAULT_DEMO_USER: StoredMockUser = {
@@ -46,18 +51,21 @@ function writeMockUsers(users: StoredMockUser[]) {
   sessionStorage.setItem(MOCK_USERS_KEY, JSON.stringify(users))
 }
 
-function saveMockSession(user: AuthUser) {
-  sessionStorage.setItem(MOCK_SESSION_KEY, JSON.stringify(user))
+function saveSession(session: StoredSession) {
+  sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session))
 }
 
-export function getStoredMockSession(): AuthUser | null {
-  if (!IS_MOCK_API) return null
+export function getStoredSession(): StoredSession | null {
   try {
-    const raw = sessionStorage.getItem(MOCK_SESSION_KEY)
+    const raw = sessionStorage.getItem(AUTH_SESSION_KEY)
     if (!raw) return null
-    const parsed = JSON.parse(raw) as Partial<AuthUser>
-    if (parsed.id && parsed.name && parsed.email) {
-      return { id: parsed.id, name: parsed.name, email: parsed.email }
+    const parsed = JSON.parse(raw) as Partial<StoredSession>
+    if (parsed.user?.id && parsed.user?.name && parsed.user?.email) {
+      return {
+        user: parsed.user,
+        token: parsed.token ?? null,
+        isMock: Boolean(parsed.isMock),
+      }
     }
     return null
   } catch {
@@ -65,15 +73,15 @@ export function getStoredMockSession(): AuthUser | null {
   }
 }
 
-export function clearStoredMockSession() {
-  sessionStorage.removeItem(MOCK_SESSION_KEY)
+export function clearStoredSession() {
+  sessionStorage.removeItem(AUTH_SESSION_KEY)
 }
 
 export async function registerUser(
   payload: RegisterPayload,
 ): Promise<AuthResult> {
   if (IS_MOCK_API) {
-    await new Promise((resolve) => setTimeout(resolve, 350))
+    await new Promise((resolve) => setTimeout(resolve, 300))
     const normalizedEmail = payload.email.trim().toLowerCase()
     const users = readMockUsers()
 
@@ -94,16 +102,22 @@ export async function registerUser(
       name: newUser.name,
       email: newUser.email,
     }
-    saveMockSession(publicUser)
+    saveSession({ user: publicUser, token: null, isMock: true })
     return { user: publicUser, token: null, isMock: true }
   }
 
   try {
-    const { data } = await apiClient.post<{ token: string; user: AuthUser }>(
-      '/auth/register',
-      payload,
-    )
-    return { user: data.user, token: data.token, isMock: false }
+    const { data } = await apiClient.post<{
+      success: boolean
+      data: { token: string; user: AuthUser }
+    }>('/auth/register', payload)
+    const result: AuthResult = {
+      user: data.data.user,
+      token: data.data.token,
+      isMock: false,
+    }
+    saveSession(result)
+    return result
   } catch (error) {
     throw new Error(getApiErrorMessage(error))
   }
@@ -111,7 +125,7 @@ export async function registerUser(
 
 export async function loginUser(payload: LoginPayload): Promise<AuthResult> {
   if (IS_MOCK_API) {
-    await new Promise((resolve) => setTimeout(resolve, 300))
+    await new Promise((resolve) => setTimeout(resolve, 250))
     const normalizedEmail = payload.email.trim().toLowerCase()
     const users = readMockUsers()
     const match = users.find(
@@ -127,16 +141,22 @@ export async function loginUser(payload: LoginPayload): Promise<AuthResult> {
       name: match.name,
       email: match.email,
     }
-    saveMockSession(publicUser)
+    saveSession({ user: publicUser, token: null, isMock: true })
     return { user: publicUser, token: null, isMock: true }
   }
 
   try {
-    const { data } = await apiClient.post<{ token: string; user: AuthUser }>(
-      '/auth/login',
-      payload,
-    )
-    return { user: data.user, token: data.token, isMock: false }
+    const { data } = await apiClient.post<{
+      success: boolean
+      data: { token: string; user: AuthUser }
+    }>('/auth/login', payload)
+    const result: AuthResult = {
+      user: data.data.user,
+      token: data.data.token,
+      isMock: false,
+    }
+    saveSession(result)
+    return result
   } catch (error) {
     throw new Error(getApiErrorMessage(error))
   }
