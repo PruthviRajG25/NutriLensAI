@@ -1,6 +1,7 @@
-import { HeartPulse, LogOut, X } from 'lucide-react'
+import { LogOut, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import nutrilensLogo from '../../assets/nutrilens-logo.jpg'
 import { useAuth } from '../../hooks/useAuth'
 import { cn } from '../../utils/cn'
 import { PRIMARY_NAV_ITEMS } from './navItems'
@@ -22,21 +23,17 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-navy-900 text-white">
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
         <Link
           to="/dashboard"
           onClick={onNavigate}
-          className="flex items-center gap-3 rounded-lg focus-visible:outline-white"
+          className="flex w-full items-center justify-center rounded-xl bg-white px-2.5 py-2 shadow-xs focus-visible:outline-white"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-green text-white shadow-xs">
-            <HeartPulse className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold tracking-tight text-white">
-              NutriLens AI
-            </p>
-            <p className="text-xs text-slate-300">Health Intelligence</p>
-          </div>
+          <img
+            src={nutrilensLogo}
+            alt="NutriLens AI — Smart Nutrition System"
+            className="h-9 w-auto object-contain"
+          />
         </Link>
       </div>
 

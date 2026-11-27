@@ -1,5 +1,7 @@
-import { CheckCircle2, HeartPulse, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import nutrilensLogo from '../../assets/nutrilens-logo.jpg'
 import { StatusBadge } from '../ui/StatusBadge'
 
 interface AuthLayoutProps {
@@ -19,19 +21,16 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
     <div className="min-h-screen bg-surface lg:grid lg:grid-cols-12">
       <aside className="hidden bg-navy-900 px-10 py-12 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
         <div>
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-green text-white shadow-xs">
-              <HeartPulse className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-base font-semibold tracking-tight">
-                NutriLens AI
-              </p>
-              <p className="text-xs text-slate-300">
-                Personalized Nutrition &amp; Health Intelligence
-              </p>
-            </div>
-          </div>
+          <Link
+            to="/"
+            className="inline-flex items-center rounded-2xl bg-white px-3.5 py-2 shadow-xs"
+          >
+            <img
+              src={nutrilensLogo}
+              alt="NutriLens AI — Smart Nutrition System"
+              className="h-10 w-auto object-contain"
+            />
+          </Link>
 
           <h2 className="mt-12 text-2xl font-semibold leading-snug text-white">
             Clarity on every food label, lab marker, and daily nutrition choice.
@@ -62,17 +61,19 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
       <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6 lg:col-span-7">
         <div className="w-full max-w-md">
           <div className="mb-6 flex items-center justify-between lg:hidden">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-green text-white">
-                <HeartPulse className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="text-base font-semibold text-navy-900">
-                NutriLens AI
-              </span>
-            </div>
+            <Link
+              to="/"
+              className="inline-flex items-center rounded-xl bg-white px-2.5 py-1 shadow-xs"
+            >
+              <img
+                src={nutrilensLogo}
+                alt="NutriLens AI — Smart Nutrition System"
+                className="h-8 w-auto object-contain"
+              />
+            </Link>
             <StatusBadge tone="info">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Mock Auth</span>
+              <span>Auth</span>
             </StatusBadge>
           </div>
 

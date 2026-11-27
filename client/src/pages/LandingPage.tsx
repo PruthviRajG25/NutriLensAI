@@ -3,7 +3,6 @@ import {
   ArrowRight,
   BotMessageSquare,
   FileText,
-  HeartPulse,
   ScanLine,
   Search,
   UserCircle2,
@@ -13,6 +12,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import leftBowlImg from '../assets/bowl-left.jpg'
 import rightBowlImg from '../assets/bowl-right.jpg'
+import nutrilensLogo from '../assets/nutrilens-logo.jpg'
 import { useAuth } from '../hooks/useAuth'
 
 const FEATURES = [
@@ -140,17 +140,16 @@ export function LandingPage() {
           </div>
 
           {/* Top Navigation Bar */}
-          <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 pt-6 sm:px-10">
-            <Link to="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4f8b6d] text-white shadow-xs">
-                <HeartPulse className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="text-sm leading-tight font-bold text-navy-900">
-                NutriLens
-                <span className="block text-xs font-medium text-[#4f8b6d]">
-                  AI Platform
-                </span>
-              </span>
+          <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 pt-5 sm:px-10">
+            <Link
+              to="/"
+              className="flex items-center rounded-2xl bg-white/90 px-2.5 py-1 shadow-xs backdrop-blur-xs"
+            >
+              <img
+                src={nutrilensLogo}
+                alt="NutriLens AI — Smart Nutrition System"
+                className="h-10 w-auto object-contain mix-blend-multiply sm:h-11"
+              />
             </Link>
 
             <form
