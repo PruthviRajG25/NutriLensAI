@@ -1,0 +1,98 @@
+from typing import Literal
+from pydantic import BaseModel, Field
+
+
+class HealthResponse(BaseModel):
+    service: str = "nutrilens-ai-service"
+    status: str = "ok"
+    tesseractAvailable: bool
+    tesseractPath: str | None = None
+    llmConfigured: bool
+
+
+class NutritionFieldsSchema(BaseModel):
+    productName: str | None = None
+    servingSize: str | None = None
+    calories: float | None = None
+    proteinG: float | None = None
+    carbohydratesG: float | None = None
+    totalFatG: float | None = None
+    saturatedFatG: float | None = None
+    transFatG: float | None = None
+    totalSugarG: float | None = None
+    addedSugarG: float | None = None
+    sodiumMg: float | None = None
+
+
+class FoodLabelExtractionResponse(BaseModel):
+    extractedNutrition: NutritionFieldsSchema
+    ingredients: list[str] = Field(default_factory=list)
+    allergens: list[str] = Field(default_factory=list)
+    confidence: float | None = None
+    warnings: list[str] = Field(default_factory=list)
+
+
+class ExtractedLabMarker(BaseModel):
+    markerName: str
+    value: str | None = None
+    unit: str | None = None
+    referenceRange: str | None = None
+    uncertain: bool = False
+
+
+class LabReportExtractionResponse(BaseModel):
+    reportDate: str | None = None
+    extractionMethod: Literal["pymupdf", "tesseract"]
+    markers: list[ExtractedLabMarker] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class ExplainItemInput(BaseModel):
+    name: str
+    score: float
+    reason: str
+
+
+class ExplainNutritionRequest(BaseModel):
+    topic: str
+    items: list[ExplainItemInput] = Field(default_factory=list)
+    goals: list[str] = Field(default_factory=list)
+
+
+class ExplainNutritionResponse(BaseModel):
+    summary: str
+    explanations: dict[str, str] = Field(default_factory=dict)
+    disclaimer: str = (
+        "General nutrition explanation only — does not replace clinical advice."
+    )
+
+
+class ChatHistoryItem(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ChatUserContext(BaseModel):
+    dietaryPreferences: list[str] = Field(default_factory=list)
+    allergies: list[str] = Field(default_factory=list)
+    healthGoals: list[str] = Field(default_factory=list)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=800)
+    userContext: ChatUserContext = Field(default_factory=ChatUserContext)
+    history: list[ChatHistoryItem] = Field(default_factory=list)
+
+
+class ChatSourceItem(BaseModel):
+    title: str
+    organization: str
+    snippet: str
+
+
+class ChatResponse(BaseModel):
+    answer: str
+    sources: list[ChatSourceItem] = Field(default_factory=list)
+    disclaimer: str = (
+        "General nutrition information only — not medical diagnosis or treatment."
+    )
