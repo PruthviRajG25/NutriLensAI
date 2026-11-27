@@ -1,0 +1,196 @@
+import {
+  AlertCircle,
+  BookOpen,
+  BotMessageSquare,
+  Loader2,
+  Send,
+} from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { Card, CardBody, CardHeader } from '../components/ui/Card'
+import { StatusBadge } from '../components/ui/StatusBadge'
+import { sendChatMessage } from '../services/nutriDataService'
+import type { ChatMessage } from '../types/api'
+
+const SUGGESTED_PROMPTS = [
+  'How should I read added sugar vs total sugar on a food label?',
+  'What are general protein and fiber food sources for vegetarians?',
+  'Why does sodium matter on packaged snacks?',
+]
+
+export function ChatPage() {
+  const [sessionId, setSessionId] = useState<string | null>(null)
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: 'welcome-msg',
+      role: 'assistant',
+      content:
+        'Hello! I am the NutriLens AI nutrition assistant. Ask me about nutrition labels, food nutrients, or general lab-marker terminology. For medical diagnoses or prescriptions, always consult a qualified doctor.',
+      createdAt: new Date().toISOString(),
+    },
+  ])
+  const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function submitQuestion(question: string) {
+    const trimmed = question.trim()
+    if (!trimmed || sending) return
+
+    setError(null)
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: trimmed,
+      createdAt: new Date().toISOString(),
+    }
+    setMessages((prev) => [...prev, userMsg])
+    setInput('')
+    setSending(true)
+
+    try {
+      const response = await sendChatMessage(trimmed, sessionId)
+      setSessionId(response.sessionId)
+      const assistantMsg: ChatMessage = {
+        id: `ai-${Date.now()}`,
+        role: 'assistant',
+        content: response.reply,
+        sources: response.sources,
+        createdAt: new Date().toISOString(),
+      }
+      setMessages((prev) => [...prev, assistantMsg])
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach AI nutrition assistant.',
+      )
+    } finally {
+      setSending(false)
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void submitQuestion(input)
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-12">
+      <Card className="flex h-[72vh] flex-col lg:col-span-8">
+        <CardHeader
+          title="AI Nutrition Chatbot"
+          subtitle="Grounded in WHO, USDA FoodData Central, and FDA nutrition-label guidance"
+          action={
+            <StatusBadge tone="info">
+              <BotMessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Source-Grounded</span>
+            </StatusBadge>
+          }
+        />
+
+        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+          {messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={
+                msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'
+              }
+            >
+              <div
+                className={
+                  msg.role === 'user'
+                    ? 'max-w-[85%] rounded-2xl bg-navy-900 px-4 py-3 text-sm text-white'
+                    : 'max-w-[88%] rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink'
+                }
+              >
+                <p className="whitespace-pre-line leading-relaxed">
+                  {msg.content}
+                </p>
+
+                {msg.sources && msg.sources.length > 0 ? (
+                  <div className="mt-3 space-y-1.5 border-t border-border pt-2.5">
+                    <p className="flex items-center gap-1.5 text-[11px] font-semibold text-navy-900">
+                      <BookOpen className="h-3.5 w-3.5 text-brand-green-dark" />
+                      <span>Trusted Sources</span>
+                    </p>
+                    {msg.sources.map((src) => (
+                      <div
+                        key={`${src.organization}-${src.title}`}
+                        className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] text-ink-muted"
+                      >
+                        <strong className="text-navy-900">
+                          {src.organization} — {src.title}:
+                        </strong>{' '}
+                        {src.snippet}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ))}
+
+          {sending ? (
+            <div className="flex items-center gap-2 text-xs text-ink-muted">
+              <Loader2 className="h-4 w-4 animate-spin text-sky-accent" />
+              <span>Checking trusted nutrition references...</span>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="border-t border-border p-4">
+          {error ? (
+            <div
+              role="alert"
+              className="mb-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          ) : null}
+
+          <form onSubmit={handleSubmit} className="flex gap-2.5">
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask a nutrition or food-label question..."
+              maxLength={800}
+              className="flex-1 rounded-xl border border-border bg-white px-4 py-2.5 text-sm focus:border-sky-accent focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={sending || !input.trim()}
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-green-dark disabled:opacity-50"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+              <span>Send</span>
+            </button>
+          </form>
+        </div>
+      </Card>
+
+      <div className="space-y-5 lg:col-span-4">
+        <Card>
+          <CardHeader
+            title="Suggested Questions"
+            subtitle="Click any topic to test"
+          />
+          <CardBody className="space-y-2.5">
+            {SUGGESTED_PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                disabled={sending}
+                onClick={() => void submitQuestion(prompt)}
+                className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-left text-xs font-medium text-navy-900 transition-colors hover:bg-sky-soft disabled:opacity-60"
+              >
+                {prompt}
+              </button>
+            ))}
+          </CardBody>
+        </Card>
+      </div>
+    </div>
+  )
+}
