@@ -34,10 +34,15 @@ def resolve_tesseract_path() -> str | None:
     if on_path:
         return on_path
 
+    local_app_data = os.environ.get("LOCALAPPDATA", "")
     common_windows_paths = [
         r"C:\Program Files\Tesseract-OCR\tesseract.exe",
         r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
     ]
+    if local_app_data:
+        common_windows_paths.insert(
+            0, os.path.join(local_app_data, "Programs", "Tesseract-OCR", "tesseract.exe")
+        )
     for candidate in common_windows_paths:
         if os.path.isfile(candidate):
             return candidate
