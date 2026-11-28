@@ -28,11 +28,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           to="/"
           onClick={onNavigate}
           title="Back to Landing Page"
-          className="flex w-full items-center justify-center rounded-xl bg-white/95 px-2.5 py-2 shadow-sm transition-transform hover:scale-[1.01] focus-visible:outline-white"
+          className="flex w-full items-center justify-center py-1 transition-transform hover:scale-[1.02] focus-visible:outline-white"
         >
           <BrandLogo
-            desktopClassName="h-9 w-auto object-contain"
-            mobileClassName="h-10 w-auto object-contain"
+            desktopClassName="h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.45)]"
+            mobileClassName="h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.45)]"
           />
         </Link>
       </div>

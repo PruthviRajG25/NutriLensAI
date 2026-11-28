@@ -112,11 +112,11 @@ export function LandingPage() {
       <header className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-10">
         <Link
           to="/"
-          className="flex items-center rounded-2xl bg-white/95 px-2.5 py-1.5 shadow-xs backdrop-blur-xs"
+          className="flex items-center transition-transform hover:scale-[1.02]"
         >
           <BrandLogo
-            desktopClassName="h-10 w-auto object-contain"
-            mobileClassName="h-11 w-auto object-contain"
+            desktopClassName="h-14 w-auto object-contain sm:h-16"
+            mobileClassName="h-14 w-auto object-contain"
           />
         </Link>
 

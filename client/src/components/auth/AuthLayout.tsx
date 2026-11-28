@@ -21,11 +21,8 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
     <div className="min-h-screen bg-surface lg:grid lg:grid-cols-12">
       <aside className="hidden bg-[#0f2942] px-10 py-12 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
         <div>
-          <Link
-            to="/"
-            className="inline-flex items-center rounded-2xl bg-white px-3.5 py-2 shadow-xs"
-          >
-            <BrandLogo desktopClassName="h-10 w-auto object-contain" />
+          <Link to="/" className="inline-flex items-center">
+            <BrandLogo desktopClassName="h-14 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.45)]" />
           </Link>
 
           <h2 className="mt-12 text-2xl font-semibold leading-snug text-white">
@@ -57,13 +54,10 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
       <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6 lg:col-span-7">
         <div className="w-full max-w-md">
           <div className="mb-6 flex items-center justify-between lg:hidden">
-            <Link
-              to="/"
-              className="inline-flex items-center rounded-xl bg-white px-2.5 py-1.5 shadow-xs"
-            >
+            <Link to="/" className="inline-flex items-center">
               <BrandLogo
-                desktopClassName="h-9 w-auto object-contain"
-                mobileClassName="h-10 w-auto object-contain"
+                desktopClassName="h-12 w-auto object-contain"
+                mobileClassName="h-13 w-auto object-contain"
               />
             </Link>
             <StatusBadge tone="info">
