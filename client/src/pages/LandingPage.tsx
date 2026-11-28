@@ -3,8 +3,10 @@ import {
   ArrowRight,
   BotMessageSquare,
   FileText,
+  Moon,
   ScanLine,
   Search,
+  Sun,
   UserCircle2,
   Utensils,
 } from 'lucide-react'
@@ -14,6 +16,7 @@ import leftBowlImg from '../assets/bowl-left.jpg'
 import rightBowlImg from '../assets/bowl-right.jpg'
 import nutrilensLogo from '../assets/nutrilens-logo.jpg'
 import { useAuth } from '../hooks/useAuth'
+import { useTheme } from '../hooks/useTheme'
 
 const FEATURES = [
   {
@@ -84,6 +87,7 @@ function BotanicalLeaf({ className }: { className?: string }) {
 
 export function LandingPage() {
   const { isAuthenticated } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [quickQuery, setQuickQuery] = useState('')
 
@@ -97,10 +101,22 @@ export function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#b6d7c4] px-3 py-6 text-navy-900 sm:px-6 lg:px-10 lg:py-10">
+    <div
+      className={
+        theme === 'dark'
+          ? 'min-h-screen bg-[#071422] px-3 py-6 text-slate-100 sm:px-6 lg:px-10 lg:py-10'
+          : 'min-h-screen bg-[#b6d7c4] px-3 py-6 text-navy-900 sm:px-6 lg:px-10 lg:py-10'
+      }
+    >
       <div className="mx-auto max-w-6xl space-y-8">
-        {/* Main Hero Canvas inspired by the clean botanical template */}
-        <section className="relative overflow-hidden rounded-3xl border border-white/60 bg-[#f9fcfa] shadow-[0_24px_60px_-15px_rgba(15,41,66,0.18)]">
+        {/* Main Hero Canvas */}
+        <section
+          className={
+            theme === 'dark'
+              ? 'relative overflow-hidden rounded-3xl border border-white/15 bg-[#0c1d30]/90 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.55)] backdrop-blur-xl'
+              : 'relative overflow-hidden rounded-3xl border border-white/70 bg-[#f9fcfa]/92 shadow-[0_24px_60px_-15px_rgba(15,41,66,0.18)] backdrop-blur-xl'
+          }
+        >
           {/* Organic corner shapes */}
           <div
             aria-hidden="true"
@@ -192,6 +208,22 @@ export function LandingPage() {
               <Link to="/chat" className="hidden hover:text-[#4f8b6d] sm:inline">
                 AI Coach
               </Link>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={
+                  theme === 'dark'
+                    ? 'Switch to Light Mode'
+                    : 'Switch to Dark Mode'
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#4f8b6d]/30 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-[#3f7559] backdrop-blur-xs hover:bg-[#e8f5ee]"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-3.5 w-3.5 text-amber-500" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5" />
+                )}
+              </button>
               <Link
                 to={isAuthenticated ? '/dashboard' : '/login'}
                 aria-label={isAuthenticated ? 'Open Dashboard' : 'Sign In'}

@@ -98,7 +98,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => void loadDashboard(range)}
-            className="rounded-xl bg-clinical-blue-light px-4 py-2 text-sm font-semibold text-white hover:bg-clinical-blue"
+            className="rounded-xl bg-[#0f2942] px-4 py-2 text-sm font-semibold text-white hover:bg-[#163a5c]"
           >
             Try Again
           </button>
@@ -126,7 +126,6 @@ export function DashboardPage() {
     0,
   )
 
-  // Compute profile readiness score from real completed modules
   const readinessChecks = [
     Boolean(profile.heightCm && profile.weightKg),
     profile.allergies.length > 0 || profile.dietaryPreferences.length > 0,
@@ -141,45 +140,45 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* TOP BANNER & WELCOME SECTION */}
-      <section className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-2xl bg-card p-6 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.05)] md:flex-row md:items-center">
-        <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-clinical-blue-light/10 blur-3xl" />
-        <div className="pointer-events-none absolute right-32 -bottom-20 h-56 w-56 rounded-full bg-brand-green-soft/40 blur-2xl" />
+      {/* TOP BANNER & WELCOME SECTION (Part 1 Navy + Green glossy hero) */}
+      <section className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-2xl bg-linear-to-br from-[#0f2942] via-[#133554] to-[#0f3d42] p-6 text-white shadow-lg md:flex-row md:items-center">
+        <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-brand-green/25 blur-3xl" />
+        <div className="pointer-events-none absolute right-32 -bottom-20 h-56 w-56 rounded-full bg-sky-400/15 blur-2xl" />
 
         <div className="relative z-10 flex max-w-2xl flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-low px-3 py-0.5 text-[11px] font-medium text-navy-950">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-clinical-blue" />
-              Clinical AI Active
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-[11px] font-medium text-emerald-200 backdrop-blur-xs">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-green" />
+              NutriLens AI Active
             </span>
-            <span className="inline-flex items-center rounded-full bg-surface-high px-3 py-0.5 text-[11px] font-semibold text-clinical-blue">
+            <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-[11px] font-semibold text-sky-200 backdrop-blur-xs">
               {isMockMode
-                ? 'Demo Prototype • Mock Engine'
-                : 'Connected • Deterministic + RAG'}
+                ? 'Demo Prototype • Mock Mode'
+                : 'Connected • Express + MongoDB + FastAPI'}
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-navy-950 sm:text-3xl">
+          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Welcome back, {firstName}!
-          </h1>
-          <p className="text-sm leading-relaxed text-ink-muted">
-            Your personal nutrition &amp; metabolic overview based on your
-            health profile, food scans, and laboratory panels.
+          </h2>
+          <p className="text-sm leading-relaxed text-slate-200">
+            Your personal nutrition &amp; health overview based on your
+            profile, food scans, and laboratory panels.
           </p>
         </div>
 
-        <div className="relative z-10 flex shrink-0 items-center gap-3.5 rounded-2xl bg-surface-low p-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-green-soft text-brand-green shadow-xs">
+        <div className="relative z-10 flex shrink-0 items-center gap-3.5 rounded-2xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-md">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-green text-white shadow-sm">
             <Activity className="h-6 w-6" aria-hidden="true" />
           </div>
           <div className="pr-2">
-            <p className="text-[11px] font-medium text-ink-muted">
+            <p className="text-[11px] font-medium text-slate-200">
               Profile Readiness
             </p>
-            <p className="tabular-nums text-xl font-bold text-navy-950">
+            <p className="tabular-nums text-xl font-bold text-white">
               {readinessPct}%
             </p>
-            <p className="text-[11px] font-semibold text-brand-green">
+            <p className="text-[11px] font-semibold text-emerald-300">
               {readinessPct === 100
                 ? 'All Modules Synced'
                 : 'Complete Profile & Scans'}
@@ -192,14 +191,14 @@ export function DashboardPage() {
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Link
           to="/nutriscan"
-          className="group flex items-center gap-3 rounded-xl bg-card p-3.5 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] transition-all hover:bg-clinical-blue-light hover:text-white hover:shadow-md"
+          className="glossy-panel group flex items-center gap-3 rounded-xl p-3.5 transition-all hover:-translate-y-0.5 hover:bg-brand-green hover:text-white"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-high text-clinical-blue transition-colors group-hover:bg-white/20 group-hover:text-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-green-soft text-brand-green-dark transition-colors group-hover:bg-white/20 group-hover:text-white">
             <ScanLine className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">Scan Food Label</p>
-            <p className="truncate text-[11px] text-ink-muted group-hover:text-white/80">
+            <p className="truncate text-[11px] text-ink-muted group-hover:text-white/85">
               Barcode &amp; OCR camera
             </p>
           </div>
@@ -207,14 +206,14 @@ export function DashboardPage() {
 
         <Link
           to="/reports"
-          className="group flex items-center gap-3 rounded-xl bg-card p-3.5 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] transition-all hover:bg-brand-green hover:text-white hover:shadow-md"
+          className="glossy-panel group flex items-center gap-3 rounded-xl p-3.5 transition-all hover:-translate-y-0.5 hover:bg-[#0f2942] hover:text-white"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-high text-brand-green transition-colors group-hover:bg-white/20 group-hover:text-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-soft text-sky-accent transition-colors group-hover:bg-white/20 group-hover:text-white">
             <Upload className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">Upload Lab Report</p>
-            <p className="truncate text-[11px] text-ink-muted group-hover:text-white/80">
+            <p className="truncate text-[11px] text-ink-muted group-hover:text-white/85">
               PDF, Blood Panel, OCR
             </p>
           </div>
@@ -222,14 +221,14 @@ export function DashboardPage() {
 
         <Link
           to="/chat"
-          className="group flex items-center gap-3 rounded-xl bg-card p-3.5 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] transition-all hover:bg-navy-800 hover:text-white hover:shadow-md"
+          className="glossy-panel group flex items-center gap-3 rounded-xl p-3.5 transition-all hover:-translate-y-0.5 hover:bg-sky-accent hover:text-white"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-high text-ink-muted transition-colors group-hover:bg-white/20 group-hover:text-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-high text-sky-accent transition-colors group-hover:bg-white/20 group-hover:text-white">
             <BotMessageSquare className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">Ask AI Assistant</p>
-            <p className="truncate text-[11px] text-ink-muted group-hover:text-white/80">
+            <p className="truncate text-[11px] text-ink-muted group-hover:text-white/85">
               Source-grounded Q&amp;A
             </p>
           </div>
@@ -237,16 +236,14 @@ export function DashboardPage() {
 
         <Link
           to="/profile"
-          className="group flex items-center gap-3 rounded-xl bg-card p-3.5 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] transition-all hover:bg-surface-high hover:shadow-md"
+          className="glossy-panel group flex items-center gap-3 rounded-xl p-3.5 transition-all hover:-translate-y-0.5 hover:bg-brand-green-dark hover:text-white"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-high text-clinical-blue transition-colors group-hover:bg-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-green-soft text-brand-green-dark transition-colors group-hover:bg-white/20 group-hover:text-white">
             <Scale className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-navy-950">
-              Log Weight Entry
-            </p>
-            <p className="truncate text-[11px] text-ink-muted">
+            <p className="truncate text-sm font-semibold">Log Weight Entry</p>
+            <p className="truncate text-[11px] text-ink-muted group-hover:text-white/85">
               Update BMI timeline
             </p>
           </div>
@@ -255,18 +252,18 @@ export function DashboardPage() {
 
       {/* FOUR SUMMARY STAT CARDS */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-col justify-between rounded-2xl bg-card p-5 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] transition-shadow hover:shadow-md">
+        <div className="glossy-panel flex flex-col justify-between rounded-2xl p-5 transition-transform hover:-translate-y-0.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
               Current BMI
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-soft/60 px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark">
               <span className="h-1.5 w-1.5 rounded-full bg-brand-green" />
               {bmiInfo ? bmiInfo.category : 'Not Set'}
             </span>
           </div>
           <div className="my-3 flex items-baseline gap-2">
-            <span className="tabular-nums text-3xl font-bold text-navy-950">
+            <span className="tabular-nums text-3xl font-bold text-ink">
               {bmiInfo ? bmiInfo.bmi : '—'}
             </span>
             <span className="font-mono text-xs text-ink-muted">kg/m²</span>
@@ -281,13 +278,13 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl bg-card p-5 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] transition-shadow hover:shadow-md">
+        <div className="glossy-panel flex flex-col justify-between rounded-2xl p-5 transition-transform hover:-translate-y-0.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
               Current Weight
             </span>
             {weightDelta !== null ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-soft/60 px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark">
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark">
                 {weightDelta <= 0 ? (
                   <TrendingDown className="h-3 w-3" />
                 ) : (
@@ -300,7 +297,7 @@ export function DashboardPage() {
             ) : null}
           </div>
           <div className="my-3 flex items-baseline gap-2">
-            <span className="tabular-nums text-3xl font-bold text-navy-950">
+            <span className="tabular-nums text-3xl font-bold text-ink">
               {profile.weightKg ?? '—'}
             </span>
             <span className="font-mono text-xs text-ink-muted">kg</span>
@@ -309,25 +306,25 @@ export function DashboardPage() {
             <span>Height: {profile.heightCm ?? '—'} cm</span>
             <Link
               to="/profile"
-              className="font-semibold text-clinical-blue hover:underline"
+              className="font-semibold text-sky-accent hover:underline"
             >
               Update
             </Link>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl bg-card p-5 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] transition-shadow hover:shadow-md">
+        <div className="glossy-panel flex flex-col justify-between rounded-2xl p-5 transition-transform hover:-translate-y-0.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
               Scanned Foods
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-500">
+              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
               {allergenFlagsCount} Allergen Flags
             </span>
           </div>
           <div className="my-3 flex items-baseline gap-2">
-            <span className="tabular-nums text-3xl font-bold text-navy-950">
+            <span className="tabular-nums text-3xl font-bold text-ink">
               {trends.recentScans.length}
             </span>
             <span className="text-xs text-ink-muted">Items analyzed</span>
@@ -336,24 +333,24 @@ export function DashboardPage() {
             <span>Barcode &amp; OCR scans</span>
             <Link
               to="/nutriscan"
-              className="font-semibold text-clinical-blue hover:underline"
+              className="font-semibold text-sky-accent hover:underline"
             >
               Open
             </Link>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl bg-card p-5 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] transition-shadow hover:shadow-md">
+        <div className="glossy-panel flex flex-col justify-between rounded-2xl p-5 transition-transform hover:-translate-y-0.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
               Lab Panels
             </span>
-            <span className="inline-flex items-center rounded-full bg-surface-high px-2.5 py-0.5 text-[11px] font-semibold text-clinical-blue">
+            <span className="inline-flex items-center rounded-full bg-sky-soft px-2.5 py-0.5 text-[11px] font-semibold text-sky-accent">
               Active Sync
             </span>
           </div>
           <div className="my-3 flex items-baseline gap-2">
-            <span className="tabular-nums text-3xl font-bold text-navy-950">
+            <span className="tabular-nums text-3xl font-bold text-ink">
               {trends.recentReports.length}
             </span>
             <span className="text-xs text-ink-muted">Diagnostic reports</span>
@@ -370,17 +367,17 @@ export function DashboardPage() {
       </section>
 
       {/* PERSONALIZED RECOMMENDATION BANNER */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl bg-surface-high p-5 shadow-xs lg:flex-row lg:items-center">
+      <section className="glossy-panel flex flex-col justify-between gap-4 rounded-2xl bg-sky-soft/75 p-5 lg:flex-row lg:items-center">
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-clinical-blue-light text-white shadow-xs">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-green text-white shadow-sm">
             <Sparkles className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="font-bold tracking-wider text-clinical-blue uppercase">
+              <span className="font-bold tracking-wider text-brand-green uppercase">
                 Allergy-Safe Nutrition Picks
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-clinical-blue" />
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-green" />
               <span className="text-ink-muted">
                 Excludes:{' '}
                 {profile.allergies.length > 0
@@ -388,14 +385,14 @@ export function DashboardPage() {
                   : 'No allergies listed'}
               </span>
             </div>
-            <p className="mt-0.5 text-base font-semibold text-navy-950">
+            <p className="mt-0.5 text-base font-semibold text-ink">
               Top matched foods aligned with your profile
             </p>
             <p className="mt-0.5 text-xs text-ink-muted">
               {foods.length > 0 ? (
                 <>
                   Recommended today:{' '}
-                  <strong className="text-navy-950">
+                  <strong className="text-ink">
                     {foods.map((f) => f.name).join(', ')}
                   </strong>
                   .
@@ -409,7 +406,7 @@ export function DashboardPage() {
 
         <Link
           to="/recommendations"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-clinical-blue-light px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-clinical-blue"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-dark"
         >
           <span>Explore All Recommendations</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -418,11 +415,10 @@ export function DashboardPage() {
 
       {/* MAIN ANALYTICS GRID (2 COLUMNS) */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* LEFT (7 cols): Weight & BMI Progression */}
-        <div className="flex flex-col gap-4 rounded-2xl bg-card p-6 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] lg:col-span-7">
+        <div className="glossy-panel flex flex-col gap-4 rounded-2xl p-6 lg:col-span-7">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-base font-bold text-navy-950">
+              <h2 className="text-base font-bold text-ink">
                 Weight &amp; BMI Progression
               </h2>
               <p className="text-xs text-ink-muted">
@@ -437,8 +433,8 @@ export function DashboardPage() {
                   onClick={() => setRange(r)}
                   className={
                     range === r
-                      ? 'rounded-lg bg-card px-3 py-1 text-xs font-semibold text-navy-950 shadow-xs'
-                      : 'rounded-lg px-3 py-1 text-xs font-medium text-ink-muted hover:text-navy-950'
+                      ? 'rounded-lg bg-card px-3 py-1 text-xs font-semibold text-ink shadow-xs'
+                      : 'rounded-lg px-3 py-1 text-xs font-medium text-ink-muted hover:text-ink'
                   }
                 >
                   {r === 'all' ? 'All' : r.toUpperCase()}
@@ -450,7 +446,7 @@ export function DashboardPage() {
           <div className="flex flex-wrap items-center gap-5 rounded-xl bg-surface-low p-3.5">
             <div>
               <p className="text-[11px] text-ink-muted">Earliest Entry</p>
-              <p className="tabular-nums text-sm font-bold text-navy-950">
+              <p className="tabular-nums text-sm font-bold text-ink">
                 {firstWeight ? `${firstWeight.weightKg} kg` : '—'}{' '}
                 <span className="font-normal text-ink-muted">
                   ({firstWeight ? `BMI ${firstWeight.bmi}` : 'No log'})
@@ -460,7 +456,7 @@ export function DashboardPage() {
             <div className="h-7 w-px bg-border" />
             <div>
               <p className="text-[11px] text-ink-muted">Latest Logged</p>
-              <p className="tabular-nums text-sm font-bold text-clinical-blue">
+              <p className="tabular-nums text-sm font-bold text-brand-green">
                 {latestWeight ? `${latestWeight.weightKg} kg` : '—'}{' '}
                 <span className="font-normal text-ink-muted">
                   ({latestWeight ? `BMI ${latestWeight.bmi}` : 'No log'})
@@ -470,7 +466,7 @@ export function DashboardPage() {
             <div className="h-7 w-px bg-border" />
             <div>
               <p className="text-[11px] text-ink-muted">Net Change</p>
-              <p className="tabular-nums text-sm font-bold text-brand-green">
+              <p className="tabular-nums text-sm font-bold text-sky-accent">
                 {weightDelta !== null
                   ? `${weightDelta > 0 ? `+${weightDelta}` : weightDelta} kg`
                   : '—'}
@@ -489,14 +485,14 @@ export function DashboardPage() {
                 <AreaChart data={weightPoints}>
                   <defs>
                     <linearGradient id="weightFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#005f9a" stopOpacity={0.22} />
-                      <stop offset="95%" stopColor="#005f9a" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
                     strokeDasharray="4 4"
-                    stroke="#c0c7d2"
-                    strokeOpacity={0.4}
+                    stroke="#94a3b8"
+                    strokeOpacity={0.28}
                   />
                   <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                   <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11 }} />
@@ -505,7 +501,7 @@ export function DashboardPage() {
                     type="monotone"
                     dataKey="weightKg"
                     name="Weight (kg)"
-                    stroke="#005f9a"
+                    stroke="#10b981"
                     strokeWidth={2.5}
                     fill="url(#weightFill)"
                   />
@@ -515,17 +511,16 @@ export function DashboardPage() {
           )}
         </div>
 
-        {/* RIGHT (5 cols): Profile Macro & Goal Summary */}
-        <div className="flex flex-col justify-between gap-4 rounded-2xl bg-card p-6 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] lg:col-span-5">
+        <div className="glossy-panel flex flex-col justify-between gap-4 rounded-2xl p-6 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <PieChart className="h-4 w-4 text-brand-green" />
-                <h2 className="text-base font-bold text-navy-950">
+                <h2 className="text-base font-bold text-ink">
                   Dietary &amp; Goal Calibration
                 </h2>
               </div>
-              <span className="rounded-full bg-brand-green-soft/60 px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark">
+              <span className="rounded-full bg-brand-green-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark">
                 {profile.activityLevel.replace('_', ' ')}
               </span>
             </div>
@@ -543,7 +538,7 @@ export function DashboardPage() {
                   cy="60"
                   r="48"
                   fill="none"
-                  stroke="#d8eaff"
+                  stroke="#dbeafe"
                   strokeWidth="14"
                 />
                 <circle
@@ -551,7 +546,7 @@ export function DashboardPage() {
                   cy="60"
                   r="48"
                   fill="none"
-                  stroke="#005f9a"
+                  stroke="#2563eb"
                   strokeDasharray="138.7 301.6"
                   strokeDashoffset="0"
                   strokeWidth="14"
@@ -561,7 +556,7 @@ export function DashboardPage() {
                   cy="60"
                   r="48"
                   fill="none"
-                  stroke="#116851"
+                  stroke="#10b981"
                   strokeDasharray="84.4 301.6"
                   strokeDashoffset="-138.7"
                   strokeWidth="14"
@@ -571,14 +566,14 @@ export function DashboardPage() {
                   cy="60"
                   r="48"
                   fill="none"
-                  stroke="#49607c"
+                  stroke="#0f2942"
                   strokeDasharray="78.4 301.6"
                   strokeDashoffset="-223.1"
                   strokeWidth="14"
                 />
               </svg>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="tabular-nums text-lg font-bold text-navy-950">
+                <span className="tabular-nums text-lg font-bold text-ink">
                   Balanced
                 </span>
                 <span className="text-[10px] font-medium text-ink-muted uppercase">
@@ -589,24 +584,24 @@ export function DashboardPage() {
 
             <div className="space-y-2.5 text-xs">
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-clinical-blue" />
+                <span className="h-2.5 w-2.5 rounded-full bg-sky-accent" />
                 <div>
                   <p className="text-ink-muted">Carbohydrates</p>
-                  <p className="font-bold text-navy-950">46%</p>
+                  <p className="font-bold text-ink">46%</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-brand-green" />
                 <div>
                   <p className="text-ink-muted">Lean Protein</p>
-                  <p className="font-bold text-navy-950">28%</p>
+                  <p className="font-bold text-ink">28%</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-ink-muted" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0f2942] dark:bg-slate-400" />
                 <div>
                   <p className="text-ink-muted">Healthy Fats</p>
-                  <p className="font-bold text-navy-950">26%</p>
+                  <p className="font-bold text-ink">26%</p>
                 </div>
               </div>
             </div>
@@ -617,12 +612,12 @@ export function DashboardPage() {
               <span className="text-ink-muted">Active Health Goals</span>
               <Link
                 to="/profile"
-                className="font-semibold text-clinical-blue hover:underline"
+                className="font-semibold text-sky-accent hover:underline"
               >
                 Edit Goals
               </Link>
             </div>
-            <p className="mt-1 font-semibold text-navy-950">
+            <p className="mt-1 font-semibold text-ink">
               {profile.healthGoals.length > 0
                 ? profile.healthGoals.join(' · ')
                 : 'General wellness & balanced nutrition'}
@@ -631,15 +626,15 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* SECONDARY TWO-PANEL ROW: RECENT FOOD SCANS & LAB BIOMARKER PANEL */}
+      {/* SECONDARY TWO-PANEL ROW */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="flex flex-col justify-between rounded-2xl bg-card p-6 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] lg:col-span-7">
+        <div className="glossy-panel flex flex-col justify-between rounded-2xl p-6 lg:col-span-7">
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ScanLine className="h-4 w-4 text-clinical-blue" />
+                <ScanLine className="h-4 w-4 text-sky-accent" />
                 <div>
-                  <h2 className="text-base font-bold text-navy-950">
+                  <h2 className="text-base font-bold text-ink">
                     Recent Food Scans
                   </h2>
                   <p className="text-xs text-ink-muted">
@@ -649,7 +644,7 @@ export function DashboardPage() {
               </div>
               <Link
                 to="/nutriscan"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-clinical-blue hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-accent hover:underline"
               >
                 <span>View All ({trends.recentScans.length})</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -671,20 +666,20 @@ export function DashboardPage() {
                   const grade = scan.scoreBreakdown?.grade
                   const pillTone =
                     grade === 'A'
-                      ? 'bg-brand-green-soft/60 text-brand-green-dark'
+                      ? 'bg-brand-green-soft text-brand-green-dark'
                       : grade === 'B'
-                        ? 'bg-surface-high text-clinical-blue'
+                        ? 'bg-sky-soft text-sky-accent'
                         : grade === 'C' || grade === 'D'
-                          ? 'bg-rose-50 text-rose-700'
-                          : 'bg-amber-50 text-amber-800'
+                          ? 'bg-rose-500/15 text-rose-500'
+                          : 'bg-amber-500/15 text-amber-600'
 
                   return (
                     <div
                       key={scan.id}
-                      className="flex items-center justify-between gap-3 rounded-xl bg-surface-low p-3 transition-colors hover:bg-surface-high/50"
+                      className="flex items-center justify-between gap-3 rounded-xl bg-surface-low p-3 transition-colors hover:bg-surface-high/60"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-navy-950">
+                        <p className="truncate text-sm font-bold text-ink">
                           {name}
                         </p>
                         <p className="truncate text-xs text-ink-muted">
@@ -705,7 +700,7 @@ export function DashboardPage() {
                         <Link
                           to="/nutriscan"
                           aria-label={`Open ${name}`}
-                          className="rounded-lg p-1.5 text-ink-muted hover:bg-card hover:text-clinical-blue"
+                          className="rounded-lg p-1.5 text-ink-muted hover:bg-card hover:text-sky-accent"
                         >
                           <Eye className="h-4 w-4" aria-hidden="true" />
                         </Link>
@@ -718,13 +713,13 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl bg-card p-6 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] lg:col-span-5">
+        <div className="glossy-panel flex flex-col justify-between rounded-2xl p-6 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-brand-green" />
                 <div>
-                  <h2 className="text-base font-bold text-navy-950">
+                  <h2 className="text-base font-bold text-ink">
                     Lab Biomarker Panel
                   </h2>
                   <p className="text-xs text-ink-muted">
@@ -753,12 +748,12 @@ export function DashboardPage() {
                     key={mk.id}
                     className={
                       mk.uncertain
-                        ? 'flex items-center justify-between rounded-xl bg-rose-50/70 p-3'
+                        ? 'flex items-center justify-between rounded-xl bg-rose-500/10 p-3'
                         : 'flex items-center justify-between rounded-xl bg-surface-low p-3'
                     }
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-navy-950">
+                      <p className="truncate text-sm font-bold text-ink">
                         {mk.markerName}
                       </p>
                       <p className="text-[11px] text-ink-muted">
@@ -766,7 +761,7 @@ export function DashboardPage() {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="tabular-nums text-sm font-bold text-navy-950">
+                      <span className="tabular-nums text-sm font-bold text-ink">
                         {mk.value ?? 'null'}{' '}
                         <span className="text-[11px] font-normal text-ink-muted">
                           {mk.unit ?? ''}
@@ -775,8 +770,8 @@ export function DashboardPage() {
                       <span
                         className={
                           mk.uncertain
-                            ? 'rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700'
-                            : 'rounded-full bg-brand-green-soft/70 px-2 py-0.5 text-[11px] font-semibold text-brand-green-dark'
+                            ? 'rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-500'
+                            : 'rounded-full bg-brand-green-soft px-2 py-0.5 text-[11px] font-semibold text-brand-green-dark'
                         }
                       >
                         {mk.uncertain ? 'Verify' : 'Clear'}
@@ -790,22 +785,22 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* CLINICAL SYSTEM FOOTER BAR */}
-      <section className="flex flex-col justify-between gap-2 rounded-2xl bg-card px-5 py-3.5 shadow-[0_2px_8px_-2px_rgba(16,42,69,0.04)] sm:flex-row sm:items-center">
+      {/* FOOTER BAR */}
+      <section className="glossy-panel flex flex-col justify-between gap-2 rounded-2xl px-5 py-3.5 sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
-          <span className="inline-flex items-center gap-2 font-semibold text-navy-950">
+          <span className="inline-flex items-center gap-2 font-semibold text-ink">
             <span className="h-2.5 w-2.5 rounded-full bg-brand-green" />
-            Diagnostic Core: Ready
+            NutriLens System Ready
           </span>
           <span>•</span>
-          <span>NutriLens AI Part 2 UI</span>
+          <span>Part 2 Glossy Theme</span>
           <span>•</span>
           <span>5th Sem Mini Project</span>
         </div>
         <button
           type="button"
           onClick={() => void loadDashboard(range)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-navy-950"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Refresh Dashboard</span>

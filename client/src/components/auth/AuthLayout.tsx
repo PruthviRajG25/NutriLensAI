@@ -19,7 +19,7 @@ const HIGHLIGHTS = [
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
     <div className="min-h-screen bg-surface lg:grid lg:grid-cols-12">
-      <aside className="hidden bg-navy-900 px-10 py-12 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+      <aside className="hidden bg-[#0f2942] px-10 py-12 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
         <div>
           <Link
             to="/"
@@ -77,9 +77,9 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
             </StatusBadge>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
+          <div className="glossy-panel rounded-2xl p-6 sm:p-8">
             <div className="mb-6">
-              <h1 className="text-2xl font-semibold tracking-tight text-navy-900">
+              <h1 className="text-2xl font-semibold tracking-tight text-ink">
                 {title}
               </h1>
               <p className="mt-1.5 text-sm text-ink-muted">{subtitle}</p>
