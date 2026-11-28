@@ -20,19 +20,19 @@ export function DashboardLayout() {
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-screen flex-col lg:pl-72">
         <TopBar onOpenMenu={() => setMobileMenuOpen(true)} />
 
         <main
           id="main-content"
-          className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
         >
           <Outlet />
         </main>
 
-        <footer className="border-t border-border bg-card/60 px-4 py-3 text-center text-xs text-ink-muted sm:px-6 lg:px-8">
-          NutriLens AI provides nutrition insights and screening tools only. Always
-          consult a qualified clinician for medical advice.
+        <footer className="border-t border-border/60 bg-card/70 px-4 py-3 text-center text-xs text-ink-muted sm:px-6 lg:px-8">
+          NutriLens AI provides nutrition insights and screening tools only.
+          Always consult a qualified clinician for medical advice.
         </footer>
       </div>
     </div>

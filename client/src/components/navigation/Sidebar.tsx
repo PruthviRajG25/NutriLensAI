@@ -12,7 +12,7 @@ interface SidebarProps {
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { user, logout } = useAuth()
+  const { isMockMode, logout } = useAuth()
   const navigate = useNavigate()
 
   function handleLogout() {
@@ -22,69 +22,93 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   }
 
   return (
-    <div className="flex h-full flex-col bg-navy-900 text-white">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
-        <Link
-          to="/dashboard"
-          onClick={onNavigate}
-          className="flex w-full items-center justify-center rounded-xl bg-white px-2.5 py-2 shadow-xs focus-visible:outline-white"
+    <div className="flex h-full flex-col justify-between border-r border-border/70 bg-card text-navy-950 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+      <div className="flex flex-col">
+        <div className="flex h-16 items-center px-4">
+          <Link
+            to="/dashboard"
+            onClick={onNavigate}
+            className="flex items-center gap-2.5 rounded-xl py-1"
+          >
+            <img
+              src={nutrilensLogo}
+              alt="NutriLens AI"
+              className="h-9 w-auto object-contain"
+            />
+          </Link>
+        </div>
+
+        <div className="px-4 py-2">
+          <div className="flex items-center justify-between rounded-xl bg-surface-low px-3 py-1.5">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-brand-green" />
+              <span className="text-[11px] font-semibold text-brand-green">
+                {isMockMode ? 'Demo AI & OCR Active' : 'Live AI & DB Active'}
+              </span>
+            </div>
+            <span className="font-mono text-[11px] text-ink-muted">v2.0</span>
+          </div>
+        </div>
+
+        <nav
+          aria-label="Primary navigation"
+          className="mt-1 flex-1 space-y-1 overflow-y-auto px-3 py-2"
         >
-          <img
-            src={nutrilensLogo}
-            alt="NutriLens AI — Smart Nutrition System"
-            className="h-9 w-auto object-contain"
-          />
-        </Link>
+          {PRIMARY_NAV_ITEMS.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  cn(
+                    'group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-all',
+                    isActive
+                      ? 'bg-clinical-blue-light font-semibold text-white shadow-xs'
+                      : 'text-ink-muted hover:bg-surface-high/60 hover:text-navy-950',
+                  )
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            )
+          })}
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="mt-1 flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50"
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Logout</span>
+          </button>
+        </nav>
       </div>
 
-      <nav
-        aria-label="Primary navigation"
-        className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
-      >
-        {PRIMARY_NAV_ITEMS.map((item) => {
-          const Icon = item.icon
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  'group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-brand-green text-white shadow-xs'
-                    : 'text-slate-200 hover:bg-navy-800 hover:text-white',
-                )
-              }
-            >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">{item.label}</span>
-            </NavLink>
-          )
-        })}
-      </nav>
-
-      <div className="border-t border-white/10 p-4">
-        {user ? (
-          <div className="mb-3 rounded-xl bg-navy-800/80 px-3 py-2.5">
-            <p className="truncate text-xs font-medium text-white">
-              {user.name}
-            </p>
-            <p className="truncate text-[11px] text-slate-300">{user.email}</p>
+      <div className="space-y-2 p-4">
+        <div className="rounded-xl bg-surface-low p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium text-ink-muted">
+              System Status
+            </span>
+            <span className="flex items-center gap-1.5 text-[11px] font-bold text-brand-green">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-green" />
+              Connected
+            </span>
           </div>
-        ) : null}
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-navy-800 px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-navy-700"
-        >
-          <LogOut className="h-4 w-4" aria-hidden="true" />
-          <span>Sign Out</span>
-        </button>
-        <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400">
-          Screening &amp; nutrition guidance only — not medical diagnosis.
-        </p>
+          <p className="mt-1 truncate text-[11px] text-ink-muted">
+            {isMockMode
+              ? 'Backend: Preview Mock Mode'
+              : 'Backend: Express + MongoDB + FastAPI'}
+          </p>
+        </div>
+        <div className="flex items-center justify-between px-1 text-[11px] text-ink-muted">
+          <span>Mini Project Part 2</span>
+          <span>•</span>
+          <span>5th Sem CS/IT</span>
+        </div>
       </div>
     </div>
   )
@@ -104,7 +128,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   return (
     <>
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-64">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-72">
         <SidebarContent />
       </aside>
 
@@ -116,7 +140,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           aria-label="Mobile navigation menu"
         >
           <div
-            className="fixed inset-0 bg-navy-950/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-navy-950/40 backdrop-blur-[2px]"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -125,7 +149,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               type="button"
               onClick={onClose}
               aria-label="Close navigation menu"
-              className="absolute top-4 right-3 z-20 rounded-lg p-1.5 text-slate-300 hover:bg-navy-800 hover:text-white"
+              className="absolute top-4 right-3 z-20 rounded-lg p-1.5 text-ink-muted hover:bg-surface-low hover:text-navy-950"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
