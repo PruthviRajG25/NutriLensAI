@@ -1,4 +1,4 @@
-import { Home, LogOut, X } from 'lucide-react'
+import { LogOut, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import nutrilensLogo from '../../assets/nutrilens-logo.jpg'
@@ -42,15 +42,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         aria-label="Primary navigation"
         className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
       >
-        <Link
-          to="/"
-          onClick={onNavigate}
-          className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-[#163a5c] hover:text-white"
-        >
-          <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="truncate">Landing Page</span>
-        </Link>
-
         {PRIMARY_NAV_ITEMS.map((item) => {
           const Icon = item.icon
           return (
