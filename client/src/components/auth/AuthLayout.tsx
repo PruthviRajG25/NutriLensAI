@@ -1,7 +1,7 @@
 import { CheckCircle2, ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import nutrilensLogo from '../../assets/nutrilens-logo.jpg'
+import { BrandLogo } from '../ui/BrandLogo'
 import { StatusBadge } from '../ui/StatusBadge'
 
 interface AuthLayoutProps {
@@ -25,11 +25,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
             to="/"
             className="inline-flex items-center rounded-2xl bg-white px-3.5 py-2 shadow-xs"
           >
-            <img
-              src={nutrilensLogo}
-              alt="NutriLens AI — Smart Nutrition System"
-              className="h-10 w-auto object-contain"
-            />
+            <BrandLogo desktopClassName="h-10 w-auto object-contain" />
           </Link>
 
           <h2 className="mt-12 text-2xl font-semibold leading-snug text-white">
@@ -63,12 +59,11 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
           <div className="mb-6 flex items-center justify-between lg:hidden">
             <Link
               to="/"
-              className="inline-flex items-center rounded-xl bg-white px-2.5 py-1 shadow-xs"
+              className="inline-flex items-center rounded-xl bg-white px-2.5 py-1.5 shadow-xs"
             >
-              <img
-                src={nutrilensLogo}
-                alt="NutriLens AI — Smart Nutrition System"
-                className="h-8 w-auto object-contain"
+              <BrandLogo
+                desktopClassName="h-9 w-auto object-contain"
+                mobileClassName="h-10 w-auto object-contain"
               />
             </Link>
             <StatusBadge tone="info">

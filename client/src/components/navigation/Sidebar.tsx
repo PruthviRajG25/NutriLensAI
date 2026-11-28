@@ -1,9 +1,9 @@
 import { LogOut, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import nutrilensLogo from '../../assets/nutrilens-logo.jpg'
 import { useAuth } from '../../hooks/useAuth'
 import { cn } from '../../utils/cn'
+import { BrandLogo } from '../ui/BrandLogo'
 import { PRIMARY_NAV_ITEMS } from './navItems'
 
 interface SidebarProps {
@@ -30,10 +30,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           title="Back to Landing Page"
           className="flex w-full items-center justify-center rounded-xl bg-white/95 px-2.5 py-2 shadow-sm transition-transform hover:scale-[1.01] focus-visible:outline-white"
         >
-          <img
-            src={nutrilensLogo}
-            alt="NutriLens AI — Smart Nutrition System"
-            className="h-9 w-auto object-contain"
+          <BrandLogo
+            desktopClassName="h-9 w-auto object-contain"
+            mobileClassName="h-10 w-auto object-contain"
           />
         </Link>
       </div>

@@ -2,7 +2,7 @@ import { Activity, ArrowRight, Moon, Sun, UserCircle2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import leftBowlImg from '../assets/bowl-left.jpg'
 import rightBowlImg from '../assets/bowl-right.jpg'
-import nutrilensLogo from '../assets/nutrilens-logo.jpg'
+import { BrandLogo } from '../components/ui/BrandLogo'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
 
@@ -112,12 +112,11 @@ export function LandingPage() {
       <header className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-10">
         <Link
           to="/"
-          className="flex items-center rounded-2xl bg-white/95 px-2.5 py-1 shadow-xs backdrop-blur-xs"
+          className="flex items-center rounded-2xl bg-white/95 px-2.5 py-1.5 shadow-xs backdrop-blur-xs"
         >
-          <img
-            src={nutrilensLogo}
-            alt="NutriLens AI — Smart Nutrition System"
-            className="h-9 w-auto object-contain sm:h-11"
+          <BrandLogo
+            desktopClassName="h-10 w-auto object-contain"
+            mobileClassName="h-11 w-auto object-contain"
           />
         </Link>
 
