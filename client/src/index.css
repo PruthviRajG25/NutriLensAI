@@ -76,3 +76,52 @@ html.dark .glossy-panel {
     0 12px 32px -10px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 }
+
+@keyframes pageFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.page-enter {
+  animation: pageFadeSlide 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.float-slow {
+  animation: gentleFloat 6s ease-in-out infinite;
+}
+
+.float-delayed {
+  animation: gentleFloat 7.5s ease-in-out 1.2s infinite;
+}
+
+.btn-glossy {
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s ease,
+    background-color 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.btn-glossy:hover {
+  transform: translateY(-2px);
+}
+
+.btn-glossy:active {
+  transform: translateY(0) scale(0.98);
+}

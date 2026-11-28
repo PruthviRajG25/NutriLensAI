@@ -51,7 +51,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
         </p>
       </aside>
 
-      <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6 lg:col-span-7">
+      <main className="page-enter flex min-h-screen items-center justify-center px-4 py-10 sm:px-6 lg:col-span-7">
         <div className="w-full max-w-md">
           <div className="mb-6 flex items-center justify-between lg:hidden">
             <Link to="/" className="inline-flex items-center">
