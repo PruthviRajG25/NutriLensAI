@@ -78,7 +78,7 @@ export function ChatPage() {
     <div className="grid gap-6 lg:grid-cols-12">
       <Card className="flex h-[72vh] flex-col lg:col-span-8">
         <CardHeader
-          title="AI Nutrition Chatbot"
+          title="AI Nutritionist"
           subtitle="Grounded in WHO, USDA FoodData Central, and FDA nutrition-label guidance"
           action={
             <StatusBadge tone="info">

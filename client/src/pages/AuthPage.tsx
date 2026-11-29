@@ -212,8 +212,8 @@ export function AuthPage() {
           className="inline-flex items-center transition-transform duration-200 hover:scale-[1.02]"
         >
           <BrandLogo
-            desktopClassName="h-14 w-auto object-contain"
-            mobileClassName="h-12 w-auto object-contain"
+            desktopClassName="h-16 w-auto object-contain sm:h-20"
+            mobileClassName="h-14 w-auto object-contain"
           />
         </Link>
 

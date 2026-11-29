@@ -31,8 +31,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           className="flex w-full items-center justify-center py-1 transition-transform hover:scale-[1.02] focus-visible:outline-white"
         >
           <BrandLogo
-            desktopClassName="h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.45)]"
-            mobileClassName="h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.45)]"
+            forceDark
+            desktopClassName="h-14 w-auto object-contain"
+            mobileClassName="h-14 w-auto object-contain"
           />
         </Link>
       </div>

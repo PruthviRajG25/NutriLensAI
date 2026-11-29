@@ -48,7 +48,7 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
     description: 'Allergy-safe personalized food recommendations',
   },
   {
-    label: 'AI Chatbot',
+    label: 'AI Nutritionist',
     to: '/chat',
     icon: BotMessageSquare,
     description: 'Source-grounded nutrition & wellness Q&A',

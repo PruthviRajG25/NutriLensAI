@@ -227,7 +227,7 @@ export function DashboardPage() {
             <BotMessageSquare className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">Ask AI Assistant</p>
+            <p className="truncate text-sm font-semibold">Ask AI Nutritionist</p>
             <p className="truncate text-[11px] text-ink-muted group-hover:text-white/85">
               Source-grounded Q&amp;A
             </p>
