@@ -606,39 +606,44 @@ export function NutriScanPage() {
                 </p>
               )}
 
-              {activeScan.micronutrients ? (
-                <div className="border-t border-border pt-3">
-                  <p className="text-xs font-semibold text-navy-900">
-                    Vitamins &amp; Minerals
-                  </p>
-                  <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-                    {[
-                      ['Vitamin A', activeScan.micronutrients.vitaminA_ug, 'µg'],
-                      ['Vitamin C', activeScan.micronutrients.vitaminC_mg, 'mg'],
-                      ['Vitamin D', activeScan.micronutrients.vitaminD_ug, 'µg'],
-                      ['Calcium', activeScan.micronutrients.calcium_mg, 'mg'],
-                      ['Iron', activeScan.micronutrients.iron_mg, 'mg'],
-                      ['Potassium', activeScan.micronutrients.potassium_mg, 'mg'],
-                    ].map(([label, val, unit]) => (
+              <div className="border-t border-border pt-3">
+                <p className="text-xs font-semibold text-navy-900">
+                  Vitamins &amp; Minerals
+                </p>
+                <div className="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+                  {MICRONUTRIENT_FIELD_LABELS.map(({ key, label, unit }) => {
+                    const val =
+                      activeScan.micronutrients?.[key] ??
+                      editableMicronutrients[key] ??
+                      null
+                    const isPresent = typeof val === 'number' && val > 0
+                    return (
                       <div
-                        key={String(label)}
-                        className="flex justify-between rounded-lg bg-surface px-2.5 py-1.5"
+                        key={key}
+                        className="flex items-center justify-between gap-2 rounded-lg bg-surface px-2.5 py-1.5"
                       >
                         <span className="text-ink-muted">{label}</span>
-                        <span
-                          className={
-                            val !== null
-                              ? 'font-medium text-navy-900'
-                              : 'text-ink-muted'
-                          }
-                        >
-                          {val !== null ? `${val} ${unit}` : 'Not listed'}
+                        <span className="flex items-center gap-1.5">
+                          <span
+                            className={
+                              isPresent
+                                ? 'rounded-full bg-brand-green-soft px-2 py-0.5 text-[10px] font-semibold text-brand-green-dark dark:bg-emerald-500/20 dark:text-emerald-300'
+                                : 'rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-medium text-ink-muted dark:bg-slate-700/60 dark:text-slate-300'
+                            }
+                          >
+                            {isPresent ? 'Present' : 'Absent'}
+                          </span>
+                          {isPresent ? (
+                            <span className="font-medium text-navy-900">
+                              {val} {unit}
+                            </span>
+                          ) : null}
                         </span>
                       </div>
-                    ))}
-                  </div>
+                    )
+                  })}
                 </div>
-              ) : null}
+              </div>
 
               {activeScan.source === 'barcode' ? (
                 <p className="border-t border-border pt-3 text-[11px] text-ink-muted">

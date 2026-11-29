@@ -1,7 +1,11 @@
 import type { NextFunction, Response } from 'express'
 import mongoose from 'mongoose'
 import { extractFoodLabelWithAi } from '../integrations/aiServiceClient.js'
-import { lookupBarcodeProduct } from '../integrations/openFoodFactsClient.js'
+import { enrichMissingMicronutrientsOnly } from '../integrations/nutritionEnrichmentClient.js'
+import {
+  lookupBarcodeProduct,
+  type MicronutrientFields,
+} from '../integrations/openFoodFactsClient.js'
 import { LabelScanModel, type ILabelScan } from '../models/LabelScan.js'
 import { ProductModel } from '../models/Product.js'
 import type { AuthenticatedRequest } from '../types/auth.js'
@@ -59,6 +63,30 @@ export async function uploadScan(
       )
     }
 
+    let micronutrients: MicronutrientFields | null = null
+    let extraWarnings: string[] = []
+    if (extracted.extractedNutrition.productName) {
+      const enriched = await enrichMissingMicronutrientsOnly({
+        barcode: '',
+        extractedNutrition: extracted.extractedNutrition,
+        micronutrients: {
+          vitaminA_ug: null,
+          vitaminC_mg: null,
+          vitaminD_ug: null,
+          calcium_mg: null,
+          iron_mg: null,
+          potassium_mg: null,
+        },
+        ingredients: extracted.ingredients ?? [],
+        allergens: extracted.allergens ?? [],
+        warnings: [],
+      })
+      if (Object.values(enriched.micronutrients).some((v) => v !== null)) {
+        micronutrients = enriched.micronutrients
+        extraWarnings = enriched.warnings
+      }
+    }
+
     const scan = await LabelScanModel.create({
       userId,
       source: 'ocr',
@@ -66,12 +94,12 @@ export async function uploadScan(
       status: 'draft',
       extractedNutrition: extracted.extractedNutrition,
       confirmedNutrition: null,
-      micronutrients: null,
+      micronutrients,
       ingredients: extracted.ingredients ?? [],
       allergens: extracted.allergens ?? [],
       scoreBreakdown: null,
       confidence: extracted.confidence ?? null,
-      warnings: extracted.warnings ?? [],
+      warnings: [...(extracted.warnings ?? []), ...extraWarnings],
     })
 
     res.status(201).json({
@@ -167,10 +195,43 @@ export async function confirmScan(
 
     const breakdown = calculateNutritionScore(parsed.confirmedNutrition)
 
+    let nextMicronutrients = parsed.micronutrients ?? scan.micronutrients ?? null
+    const hasPopulatedMicro =
+      nextMicronutrients !== null &&
+      [
+        nextMicronutrients.vitaminA_ug,
+        nextMicronutrients.vitaminC_mg,
+        nextMicronutrients.vitaminD_ug,
+        nextMicronutrients.calcium_mg,
+        nextMicronutrients.iron_mg,
+        nextMicronutrients.potassium_mg,
+      ].some((v) => v !== null && v !== undefined)
+
+    if (!hasPopulatedMicro && parsed.confirmedNutrition.productName) {
+      const enriched = await enrichMissingMicronutrientsOnly({
+        barcode: scan.barcode ?? '',
+        extractedNutrition: parsed.confirmedNutrition,
+        micronutrients: {
+          vitaminA_ug: null,
+          vitaminC_mg: null,
+          vitaminD_ug: null,
+          calcium_mg: null,
+          iron_mg: null,
+          potassium_mg: null,
+        },
+        ingredients: scan.ingredients,
+        allergens: scan.allergens,
+        warnings: [],
+      })
+      if (Object.values(enriched.micronutrients).some((v) => v !== null)) {
+        nextMicronutrients = enriched.micronutrients
+      }
+    }
+
     scan.status = 'confirmed'
     scan.confirmedNutrition = parsed.confirmedNutrition
-    if (parsed.micronutrients) {
-      scan.micronutrients = parsed.micronutrients
+    if (nextMicronutrients) {
+      scan.micronutrients = nextMicronutrients
     }
     scan.scoreBreakdown = breakdown
     await scan.save()
