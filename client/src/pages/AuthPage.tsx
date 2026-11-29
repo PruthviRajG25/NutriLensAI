@@ -365,8 +365,8 @@ export function AuthPage() {
           <div
             className={
               isDark
-                ? 'w-full max-w-md rounded-3xl border border-white/15 bg-[#0c1d30]/80 p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-8'
-                : 'w-full max-w-md rounded-3xl border border-white/85 bg-white/75 p-6 shadow-[0_24px_60px_-15px_rgba(15,41,66,0.16)] backdrop-blur-xl sm:p-8'
+                ? 'flex min-h-[630px] w-full max-w-md flex-col rounded-3xl border border-white/15 bg-[#0c1d30]/80 p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:min-h-[650px] sm:p-8'
+                : 'flex min-h-[630px] w-full max-w-md flex-col rounded-3xl border border-white/85 bg-white/75 p-6 shadow-[0_24px_60px_-15px_rgba(15,41,66,0.16)] backdrop-blur-xl sm:min-h-[650px] sm:p-8'
             }
           >
             {/* Sliding Glossy Sign In / Sign Up Pill Switcher */}
@@ -412,7 +412,10 @@ export function AuthPage() {
             </div>
 
             {/* Animated Form Container */}
-            <div key={mode} className="auth-form-enter">
+            <div
+              key={mode}
+              className="auth-form-enter flex flex-1 flex-col justify-center"
+            >
               <div className="mb-5 text-center">
                 <h2 className="text-2xl font-bold tracking-tight">
                   {mode === 'login' ? 'Welcome Back!' : 'Create Your Account'}
