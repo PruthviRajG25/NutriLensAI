@@ -2,6 +2,10 @@ import axios from 'axios'
 import { AppError } from '../utils/AppError.js'
 import type { NutritionFieldSet } from '../utils/healthLogic.js'
 import { lookupBarcodeListCom } from './barcodeListClient.js'
+import {
+  enrichMissingMicronutrientsOnly,
+  enrichProductNutritionByName,
+} from './nutritionEnrichmentClient.js'
 
 export interface MicronutrientFields {
   vitaminA_ug: number | null
@@ -41,6 +45,12 @@ function readNum(
   if (typeof val === 'number' && Number.isFinite(val)) {
     return val
   }
+  if (typeof val === 'string' && val.trim() !== '') {
+    const parsed = Number(val)
+    if (Number.isFinite(parsed)) {
+      return parsed
+    }
+  }
   return null
 }
 
@@ -53,7 +63,9 @@ function toMilligrams(
   baseKey: string,
   suffix: '_serving' | '_100g',
 ): number | null {
-  const raw = readNum(nutriments, `${baseKey}${suffix}`)
+  const raw =
+    readNum(nutriments, `${baseKey}${suffix}`) ??
+    (suffix === '_serving' ? readNum(nutriments, `${baseKey}_100g`) : null)
   if (raw === null) return null
   const unit = String(nutriments[`${baseKey}_unit`] ?? 'g').toLowerCase()
   if (unit === 'mg') return Math.round(raw * 10) / 10
@@ -69,7 +81,9 @@ function toMicrograms(
   baseKey: string,
   suffix: '_serving' | '_100g',
 ): number | null {
-  const raw = readNum(nutriments, `${baseKey}${suffix}`)
+  const raw =
+    readNum(nutriments, `${baseKey}${suffix}`) ??
+    (suffix === '_serving' ? readNum(nutriments, `${baseKey}_100g`) : null)
   if (raw === null) return null
   const unit = String(nutriments[`${baseKey}_unit`] ?? 'g').toLowerCase()
   if (unit === 'µg' || unit === 'ug' || unit === 'mcg') {
@@ -77,6 +91,10 @@ function toMicrograms(
   }
   if (unit === 'mg') return Math.round(raw * 1000 * 10) / 10
   return Math.round(raw * 1_000_000 * 10) / 10
+}
+
+function hasAnyMicronutrient(m: MicronutrientFields): boolean {
+  return Object.values(m).some((v) => v !== null)
 }
 
 export function mapOpenFoodFactsProduct(
@@ -204,11 +222,17 @@ export async function lookupBarcodeProduct(
           alt.extractedNutrition.productName
       }
     }
+    if (offResult.extractedNutrition.calories === null) {
+      return await enrichProductNutritionByName(offResult)
+    }
+    if (!hasAnyMicronutrient(offResult.micronutrients)) {
+      return await enrichMissingMicronutrientsOnly(offResult)
+    }
     return offResult
   } catch (offErr) {
     const fallback = await lookupBarcodeListCom(barcode)
     if (fallback) {
-      return fallback
+      return await enrichProductNutritionByName(fallback)
     }
     if (offErr instanceof AppError && offErr.code === 'PRODUCT_NOT_FOUND') {
       throw new AppError(

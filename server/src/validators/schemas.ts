@@ -49,6 +49,16 @@ export const confirmScanSchema = z.object({
     addedSugarG: nullableNonNegative,
     sodiumMg: nullableNonNegative,
   }),
+  micronutrients: z
+    .object({
+      vitaminA_ug: nullableNonNegative,
+      vitaminC_mg: nullableNonNegative,
+      vitaminD_ug: nullableNonNegative,
+      calcium_mg: nullableNonNegative,
+      iron_mg: nullableNonNegative,
+      potassium_mg: nullableNonNegative,
+    })
+    .optional(),
 })
 
 export const compareScansSchema = z.object({

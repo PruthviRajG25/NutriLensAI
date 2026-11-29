@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseBarcodeListHtml } from '../src/integrations/barcodeListClient.ts'
+import {
+  buildNutritionSearchQueries,
+  mapUsdaFoodItem,
+} from '../src/integrations/nutritionEnrichmentClient.ts'
 import { mapOpenFoodFactsProduct } from '../src/integrations/openFoodFactsClient.ts'
 import {
   calculateBmi,
@@ -139,4 +143,31 @@ test('parseBarcodeListHtml returns null for empty search results', () => {
     <p>Search Results For <b>Barcode: 8901063092617</b></p>
   `
   assert.equal(parseBarcodeListHtml('8901063092617', html), null)
+})
+
+test('buildNutritionSearchQueries strips pack sizes and creates category fallback', () => {
+  const q = buildNutritionSearchQueries('KISAN JAM STRAWBERRY 500GM')
+  assert.equal(q.exactQuery, 'KISAN JAM STRAWBERRY')
+  assert.equal(q.genericQuery, 'JAM STRAWBERRY')
+})
+
+test('mapUsdaFoodItem maps macro and sodium values while keeping missing nutrients null', () => {
+  const res = mapUsdaFoodItem('KISAN JAM STRAWBERRY 500GM', {
+    description: 'STRAWBERRY JAM',
+    foodNutrients: [
+      { nutrientId: 1008, unitName: 'KCAL', value: 247 },
+      { nutrientId: 1003, unitName: 'G', value: 0 },
+      { nutrientId: 1005, unitName: 'G', value: 60 },
+      { nutrientId: 1004, unitName: 'G', value: 0 },
+      { nutrientId: 2000, unitName: 'G', value: 53.3 },
+      { nutrientId: 1093, unitName: 'MG', value: 10 },
+    ],
+  })
+  assert.ok(res !== null)
+  assert.equal(res.extractedNutrition.productName, 'KISAN JAM STRAWBERRY 500GM')
+  assert.equal(res.extractedNutrition.calories, 247)
+  assert.equal(res.extractedNutrition.carbohydratesG, 60)
+  assert.equal(res.extractedNutrition.totalSugarG, 53.3)
+  assert.equal(res.extractedNutrition.sodiumMg, 10)
+  assert.equal(res.extractedNutrition.addedSugarG, null)
 })

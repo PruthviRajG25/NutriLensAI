@@ -24,10 +24,33 @@ import {
 } from '../services/nutriDataService'
 import type {
   LabelScan,
+  MicronutrientFields,
   NutritionFields,
   ProductComparisonResult,
 } from '../types/api'
 import { formatShortDate, getScoreTone } from '../utils/healthCalculations'
+
+const EMPTY_MICRONUTRIENTS: MicronutrientFields = {
+  vitaminA_ug: null,
+  vitaminC_mg: null,
+  vitaminD_ug: null,
+  calcium_mg: null,
+  iron_mg: null,
+  potassium_mg: null,
+}
+
+const MICRONUTRIENT_FIELD_LABELS: Array<{
+  key: keyof MicronutrientFields
+  label: string
+  unit: string
+}> = [
+  { key: 'vitaminA_ug', label: 'Vitamin A', unit: 'µg' },
+  { key: 'vitaminC_mg', label: 'Vitamin C', unit: 'mg' },
+  { key: 'vitaminD_ug', label: 'Vitamin D', unit: 'µg' },
+  { key: 'calcium_mg', label: 'Calcium', unit: 'mg' },
+  { key: 'iron_mg', label: 'Iron', unit: 'mg' },
+  { key: 'potassium_mg', label: 'Potassium', unit: 'mg' },
+]
 
 const NUMERIC_FIELD_LABELS: Array<{
   key: keyof Omit<NutritionFields, 'productName' | 'servingSize'>
@@ -51,6 +74,8 @@ export function NutriScanPage() {
   const [editableFields, setEditableFields] = useState<NutritionFields | null>(
     null,
   )
+  const [editableMicronutrients, setEditableMicronutrients] =
+    useState<MicronutrientFields>({ ...EMPTY_MICRONUTRIENTS })
   const [selectedCompareIds, setSelectedCompareIds] = useState<string[]>([])
   const [comparison, setComparison] = useState<ProductComparisonResult | null>(
     null,
@@ -77,6 +102,10 @@ export function NutriScanPage() {
           setEditableFields(
             data[0].confirmedNutrition ?? data[0].extractedNutrition,
           )
+          setEditableMicronutrients({
+            ...EMPTY_MICRONUTRIENTS,
+            ...(data[0].micronutrients ?? {}),
+          })
         }
       } catch (err) {
         if (active) {
@@ -111,6 +140,10 @@ export function NutriScanPage() {
       setScans((prev) => [scan, ...prev])
       setActiveScan(scan)
       setEditableFields({ ...scan.extractedNutrition })
+      setEditableMicronutrients({
+        ...EMPTY_MICRONUTRIENTS,
+        ...(scan.micronutrients ?? {}),
+      })
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Failed to extract food label.',
@@ -140,6 +173,10 @@ export function NutriScanPage() {
       setScans((prev) => [scan, ...prev])
       setActiveScan(scan)
       setEditableFields({ ...scan.extractedNutrition })
+      setEditableMicronutrients({
+        ...EMPTY_MICRONUTRIENTS,
+        ...(scan.micronutrients ?? {}),
+      })
       setBarcodeInput(clean)
     } catch (err) {
       setError(
@@ -172,14 +209,36 @@ export function NutriScanPage() {
     }
   }
 
+  function updateMicronutrientField(
+    key: keyof MicronutrientFields,
+    raw: string,
+  ) {
+    if (raw.trim() === '') {
+      setEditableMicronutrients((prev) => ({ ...prev, [key]: null }))
+      return
+    }
+    const parsed = Number(raw)
+    if (!Number.isNaN(parsed) && parsed >= 0) {
+      setEditableMicronutrients((prev) => ({ ...prev, [key]: parsed }))
+    }
+  }
+
   async function handleConfirmScan() {
     if (!activeScan || !editableFields) return
     setConfirming(true)
     setError(null)
     try {
-      const updated = await confirmFoodLabelScan(activeScan.id, editableFields)
+      const updated = await confirmFoodLabelScan(
+        activeScan.id,
+        editableFields,
+        editableMicronutrients,
+      )
       setActiveScan(updated)
       setEditableFields(updated.confirmedNutrition ?? updated.extractedNutrition)
+      setEditableMicronutrients({
+        ...EMPTY_MICRONUTRIENTS,
+        ...(updated.micronutrients ?? {}),
+      })
       setScans((prev) => prev.map((s) => (s.id === updated.id ? updated : s)))
     } catch (err) {
       setError(
@@ -437,6 +496,32 @@ export function NutriScanPage() {
                 ))}
               </div>
 
+              <div className="border-t border-border pt-3">
+                <p className="mb-2 text-xs font-semibold text-navy-900">
+                  Vitamins &amp; Minerals (optional)
+                </p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {MICRONUTRIENT_FIELD_LABELS.map((field) => (
+                    <div key={field.key}>
+                      <label className="block text-xs font-medium text-ink-muted">
+                        {field.label} ({field.unit})
+                      </label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min={0}
+                        placeholder="Not listed"
+                        value={editableMicronutrients[field.key] ?? ''}
+                        onChange={(e) =>
+                          updateMicronutrientField(field.key, e.target.value)
+                        }
+                        className="mt-1 w-full rounded-xl border border-border px-3 py-1.5 text-xs focus:border-sky-accent focus:outline-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <button
                 type="button"
                 disabled={confirming}
@@ -540,8 +625,14 @@ export function NutriScanPage() {
                         className="flex justify-between rounded-lg bg-surface px-2.5 py-1.5"
                       >
                         <span className="text-ink-muted">{label}</span>
-                        <span className="font-medium text-navy-900">
-                          {val !== null ? `${val} ${unit}` : 'null'}
+                        <span
+                          className={
+                            val !== null
+                              ? 'font-medium text-navy-900'
+                              : 'text-ink-muted'
+                          }
+                        >
+                          {val !== null ? `${val} ${unit}` : 'Not listed'}
                         </span>
                       </div>
                     ))}
@@ -623,6 +714,10 @@ export function NutriScanPage() {
                         setEditableFields(
                           scan.confirmedNutrition ?? scan.extractedNutrition,
                         )
+                        setEditableMicronutrients({
+                          ...EMPTY_MICRONUTRIENTS,
+                          ...(scan.micronutrients ?? {}),
+                        })
                       }}
                       className="text-xs font-medium text-sky-accent hover:underline"
                     >

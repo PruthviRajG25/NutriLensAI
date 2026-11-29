@@ -169,6 +169,9 @@ export async function confirmScan(
 
     scan.status = 'confirmed'
     scan.confirmedNutrition = parsed.confirmedNutrition
+    if (parsed.micronutrients) {
+      scan.micronutrients = parsed.micronutrients
+    }
     scan.scoreBreakdown = breakdown
     await scan.save()
 

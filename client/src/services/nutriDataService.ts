@@ -5,6 +5,7 @@ import type {
   LabelScan,
   LabMarker,
   LabReport,
+  MicronutrientFields,
   NutritionFields,
   ProductComparisonResult,
   RecommendationResponse,
@@ -485,6 +486,7 @@ export async function lookupBarcodeScan(barcode: string): Promise<LabelScan> {
 export async function confirmFoodLabelScan(
   scanId: string,
   confirmedNutrition: NutritionFields,
+  micronutrients?: MicronutrientFields,
 ): Promise<LabelScan> {
   if (IS_MOCK_API) {
     const state = readMockState()
@@ -494,6 +496,7 @@ export async function confirmFoodLabelScan(
       ...state.scans[idx],
       status: 'confirmed',
       confirmedNutrition,
+      ...(micronutrients ? { micronutrients } : {}),
       scoreBreakdown: computeLocalPreviewScore(confirmedNutrition),
     }
     state.scans[idx] = updated
@@ -504,7 +507,10 @@ export async function confirmFoodLabelScan(
     const { data } = await apiClient.post<{
       success: boolean
       data: { scan: LabelScan }
-    }>(`/nutriscan/scans/${scanId}/confirm`, { confirmedNutrition })
+    }>(`/nutriscan/scans/${scanId}/confirm`, {
+      confirmedNutrition,
+      ...(micronutrients ? { micronutrients } : {}),
+    })
     return data.data.scan
   } catch (error) {
     throw new Error(getApiErrorMessage(error))
