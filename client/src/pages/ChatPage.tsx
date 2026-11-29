@@ -99,7 +99,7 @@ export function ChatPage() {
               <div
                 className={
                   msg.role === 'user'
-                    ? 'max-w-[85%] rounded-2xl bg-navy-900 px-4 py-3 text-sm text-white'
+                    ? 'max-w-[85%] rounded-2xl bg-[#0f2942] px-4 py-3 text-sm text-white dark:bg-emerald-600'
                     : 'max-w-[88%] rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink'
                 }
               >
@@ -110,13 +110,13 @@ export function ChatPage() {
                 {msg.sources && msg.sources.length > 0 ? (
                   <div className="mt-3 space-y-1.5 border-t border-border pt-2.5">
                     <p className="flex items-center gap-1.5 text-[11px] font-semibold text-navy-900">
-                      <BookOpen className="h-3.5 w-3.5 text-brand-green-dark" />
+                      <BookOpen className="h-3.5 w-3.5 text-brand-green-dark dark:text-emerald-300" />
                       <span>Trusted Sources</span>
                     </p>
                     {msg.sources.map((src) => (
                       <div
                         key={`${src.organization}-${src.title}`}
-                        className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] text-ink-muted"
+                        className="rounded-lg border border-border/60 bg-card px-2.5 py-1.5 text-[11px] text-ink-muted"
                       >
                         <strong className="text-navy-900">
                           {src.organization} — {src.title}:
@@ -142,7 +142,7 @@ export function ChatPage() {
           {error ? (
             <div
               role="alert"
-              className="mb-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+              className="mb-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300"
             >
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>

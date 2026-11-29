@@ -19,22 +19,24 @@ interface VariantConfig {
 const VARIANT_MAP: Record<StateVariant, VariantConfig> = {
   loading: {
     icon: Loader2,
-    iconWrap: 'bg-sky-soft text-sky-accent',
+    iconWrap: 'bg-sky-soft text-sky-accent dark:bg-sky-500/15 dark:text-sky-300',
     defaultTitle: 'Loading data...',
   },
   empty: {
     icon: Inbox,
-    iconWrap: 'bg-slate-100 text-ink-muted',
+    iconWrap:
+      'bg-slate-100 text-ink-muted dark:bg-slate-700/50 dark:text-slate-300',
     defaultTitle: 'Nothing here yet',
   },
   error: {
     icon: AlertCircle,
-    iconWrap: 'bg-rose-50 text-rose-600',
+    iconWrap: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300',
     defaultTitle: 'Something went wrong',
   },
   success: {
     icon: CheckCircle2,
-    iconWrap: 'bg-brand-green-soft text-brand-green-dark',
+    iconWrap:
+      'bg-brand-green-soft text-brand-green-dark dark:bg-emerald-500/15 dark:text-emerald-300',
     defaultTitle: 'Completed',
   },
 }

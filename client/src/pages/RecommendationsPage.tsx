@@ -72,7 +72,7 @@ export function RecommendationsPage() {
                 onClick={() => setSelectedFilter(f.value)}
                 className={
                   selectedFilter === f.value
-                    ? 'rounded-full bg-navy-900 px-3 py-1 text-xs font-medium text-white'
+                    ? 'rounded-full bg-[#0f2942] px-3 py-1 text-xs font-medium text-white dark:bg-emerald-600'
                     : 'rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink-muted hover:bg-sky-soft'
                 }
               >
@@ -82,9 +82,9 @@ export function RecommendationsPage() {
           </div>
 
           {data ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-brand-green-soft/60 px-3.5 py-2.5 text-xs text-navy-900">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-brand-green-soft/60 px-3.5 py-2.5 text-xs text-navy-900 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-slate-100">
               <ShieldAlert
-                className="h-4 w-4 text-brand-green-dark"
+                className="h-4 w-4 text-brand-green-dark dark:text-emerald-300"
                 aria-hidden="true"
               />
               <span>

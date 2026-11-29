@@ -257,7 +257,7 @@ export function DashboardPage() {
             <span className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
               Current BMI
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark dark:bg-emerald-500/15 dark:text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-brand-green" />
               {bmiInfo ? bmiInfo.category : 'Not Set'}
             </span>
@@ -284,7 +284,7 @@ export function DashboardPage() {
               Current Weight
             </span>
             {weightDelta !== null ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark">
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-dark dark:bg-emerald-500/15 dark:text-emerald-300">
                 {weightDelta <= 0 ? (
                   <TrendingDown className="h-3 w-3" />
                 ) : (
@@ -306,7 +306,7 @@ export function DashboardPage() {
             <span>Height: {profile.heightCm ?? '—'} cm</span>
             <Link
               to="/profile"
-              className="font-semibold text-sky-accent hover:underline"
+              className="font-semibold text-sky-accent hover:underline dark:text-sky-300"
             >
               Update
             </Link>
@@ -333,7 +333,7 @@ export function DashboardPage() {
             <span>Barcode &amp; OCR scans</span>
             <Link
               to="/nutriscan"
-              className="font-semibold text-sky-accent hover:underline"
+              className="font-semibold text-sky-accent hover:underline dark:text-sky-300"
             >
               Open
             </Link>
@@ -345,7 +345,7 @@ export function DashboardPage() {
             <span className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
               Lab Panels
             </span>
-            <span className="inline-flex items-center rounded-full bg-sky-soft px-2.5 py-0.5 text-[11px] font-semibold text-sky-accent">
+            <span className="inline-flex items-center rounded-full bg-sky-soft px-2.5 py-0.5 text-[11px] font-semibold text-sky-accent dark:bg-sky-500/15 dark:text-sky-300">
               Active Sync
             </span>
           </div>
@@ -466,7 +466,7 @@ export function DashboardPage() {
             <div className="h-7 w-px bg-border" />
             <div>
               <p className="text-[11px] text-ink-muted">Net Change</p>
-              <p className="tabular-nums text-sm font-bold text-sky-accent">
+              <p className="tabular-nums text-sm font-bold text-sky-accent dark:text-sky-300">
                 {weightDelta !== null
                   ? `${weightDelta > 0 ? `+${weightDelta}` : weightDelta} kg`
                   : '—'}

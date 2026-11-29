@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-navy-950: #071422;
@@ -33,6 +34,7 @@ html.dark {
   --color-ink-muted: #94a3b8;
   --color-sky-soft: #102a45;
   --color-brand-green-soft: #064e3b;
+  --color-navy-800: #cbd5e1;
   --color-navy-900: #e2e8f0;
   --color-navy-950: #f8fafc;
 }

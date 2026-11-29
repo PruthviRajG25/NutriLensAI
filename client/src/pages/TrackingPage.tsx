@@ -87,7 +87,7 @@ export function TrackingPage() {
               onClick={() => setRange(r)}
               className={
                 range === r
-                  ? 'rounded-xl bg-navy-900 px-3 py-1.5 text-xs font-medium text-white'
+                  ? 'rounded-xl bg-[#0f2942] px-3 py-1.5 text-xs font-medium text-white dark:bg-emerald-600'
                   : 'rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-medium text-ink-muted hover:bg-sky-soft'
               }
             >

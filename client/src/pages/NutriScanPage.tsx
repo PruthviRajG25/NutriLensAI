@@ -251,7 +251,7 @@ export function NutriScanPage() {
               <button
                 type="submit"
                 disabled={lookingUpBarcode}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-navy-800 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f2942] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#163a5c] disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               >
                 {lookingUpBarcode ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -266,7 +266,7 @@ export function NutriScanPage() {
               type="button"
               disabled={lookingUpBarcode}
               onClick={() => setScannerOpen(true)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-brand-green-soft px-4 py-2.5 text-sm font-medium text-brand-green-dark transition-colors hover:bg-emerald-100 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-brand-green-soft px-4 py-2.5 text-sm font-medium text-brand-green-dark transition-colors hover:bg-emerald-100 disabled:opacity-60 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
             >
               <Camera className="h-4 w-4" />
               <span>Scan Barcode with Camera or Image</span>
@@ -319,7 +319,7 @@ export function NutriScanPage() {
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
@@ -346,7 +346,7 @@ export function NutriScanPage() {
             />
             <CardBody className="space-y-4">
               {activeScan.warnings.length > 0 ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200">
                   {activeScan.warnings.map((w) => (
                     <p key={w}>{w}</p>
                   ))}
@@ -456,7 +456,7 @@ export function NutriScanPage() {
 
                   {activeScan.scoreBreakdown.positives.length > 0 ? (
                     <div>
-                      <p className="text-xs font-semibold text-brand-green-dark">
+                      <p className="text-xs font-semibold text-brand-green-dark dark:text-emerald-300">
                         Positive Highlights
                       </p>
                       <ul className="mt-1.5 space-y-1 text-xs text-ink">
@@ -469,7 +469,7 @@ export function NutriScanPage() {
 
                   {activeScan.scoreBreakdown.concerns.length > 0 ? (
                     <div>
-                      <p className="text-xs font-semibold text-rose-700">
+                      <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
                         Nutritional Concerns
                       </p>
                       <ul className="mt-1.5 space-y-1 text-xs text-ink">
@@ -542,7 +542,7 @@ export function NutriScanPage() {
               type="button"
               onClick={() => void handleCompare()}
               disabled={selectedCompareIds.length < 2}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-navy-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-navy-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f2942] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#163a5c] disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Compare Selected ({selectedCompareIds.length})</span>
@@ -608,15 +608,17 @@ export function NutriScanPage() {
           </div>
 
           {comparison ? (
-            <div className="rounded-2xl border border-blue-200 bg-sky-soft/60 p-4">
+            <div className="rounded-2xl border border-blue-200 bg-sky-soft/60 p-4 dark:border-sky-500/30 dark:bg-sky-500/10">
               <p className="text-sm font-semibold text-navy-900">
                 Comparison Result
               </p>
-              <p className="mt-1 text-xs text-navy-800">{comparison.summary}</p>
+              <p className="mt-1 text-xs text-navy-800 dark:text-slate-200">
+                {comparison.summary}
+              </p>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-blue-200 text-navy-900">
+                    <tr className="border-b border-blue-200 text-navy-900 dark:border-sky-500/30">
                       <th className="py-2 pr-3">Product</th>
                       <th className="py-2 pr-3">Score</th>
                       <th className="py-2 pr-3">Calories</th>

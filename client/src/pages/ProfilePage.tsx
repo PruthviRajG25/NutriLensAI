@@ -183,7 +183,7 @@ export function ProfilePage() {
             {error ? (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+                className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
@@ -193,7 +193,7 @@ export function ProfilePage() {
             {success ? (
               <div
                 role="status"
-                className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-brand-green-soft px-3.5 py-2.5 text-sm text-brand-green-dark"
+                className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-brand-green-soft px-3.5 py-2.5 text-sm text-brand-green-dark dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
               >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{success}</span>
@@ -392,7 +392,7 @@ export function ProfilePage() {
                   </ul>
                 </div>
 
-                <p className="rounded-xl border border-blue-200 bg-sky-soft p-3 text-xs leading-relaxed text-navy-800">
+                <p className="rounded-xl border border-blue-200 bg-sky-soft p-3 text-xs leading-relaxed text-navy-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-slate-200">
                   {bmiResult.disclaimer}
                 </p>
               </div>
