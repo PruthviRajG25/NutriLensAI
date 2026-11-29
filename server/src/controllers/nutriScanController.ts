@@ -1,7 +1,7 @@
 import type { NextFunction, Response } from 'express'
 import mongoose from 'mongoose'
 import { extractFoodLabelWithAi } from '../integrations/aiServiceClient.js'
-import { lookupOpenFoodFactsBarcode } from '../integrations/openFoodFactsClient.js'
+import { lookupBarcodeProduct } from '../integrations/openFoodFactsClient.js'
 import { LabelScanModel, type ILabelScan } from '../models/LabelScan.js'
 import { ProductModel } from '../models/Product.js'
 import type { AuthenticatedRequest } from '../types/auth.js'
@@ -93,7 +93,7 @@ export async function lookupBarcode(
     if (!userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.')
 
     const parsed = barcodeLookupSchema.parse(req.body)
-    const mapped = await lookupOpenFoodFactsBarcode(parsed.barcode)
+    const mapped = await lookupBarcodeProduct(parsed.barcode)
 
     const scan = await LabelScanModel.create({
       userId,

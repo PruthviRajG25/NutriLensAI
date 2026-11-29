@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { AppError } from '../utils/AppError.js'
 import type { NutritionFieldSet } from '../utils/healthLogic.js'
+import { lookupBarcodeListCom } from './barcodeListClient.js'
 
 export interface MicronutrientFields {
   vitaminA_ug: number | null
@@ -188,5 +189,34 @@ export async function lookupOpenFoodFactsBarcode(
       'BARCODE_LOOKUP_UNAVAILABLE',
       'Could not reach Open Food Facts right now. Please try again or upload a label photo.',
     )
+  }
+}
+
+export async function lookupBarcodeProduct(
+  barcode: string,
+): Promise<MappedBarcodeProduct> {
+  try {
+    const offResult = await lookupOpenFoodFactsBarcode(barcode)
+    if (offResult.extractedNutrition.productName === `Product (${barcode})`) {
+      const alt = await lookupBarcodeListCom(barcode)
+      if (alt?.extractedNutrition.productName) {
+        offResult.extractedNutrition.productName =
+          alt.extractedNutrition.productName
+      }
+    }
+    return offResult
+  } catch (offErr) {
+    const fallback = await lookupBarcodeListCom(barcode)
+    if (fallback) {
+      return fallback
+    }
+    if (offErr instanceof AppError && offErr.code === 'PRODUCT_NOT_FOUND') {
+      throw new AppError(
+        404,
+        'PRODUCT_NOT_FOUND',
+        `Barcode ${barcode} was not found in Open Food Facts or barcode-list.com. You can capture or upload a photo of the nutrition label instead.`,
+      )
+    }
+    throw offErr
   }
 }

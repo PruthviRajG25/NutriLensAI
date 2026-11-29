@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { parseBarcodeListHtml } from '../src/integrations/barcodeListClient.ts'
 import { mapOpenFoodFactsProduct } from '../src/integrations/openFoodFactsClient.ts'
 import {
   calculateBmi,
@@ -100,4 +101,42 @@ test('mapOpenFoodFactsProduct converts sodium g to mg and keeps missing vitamins
   assert.equal(mapped.extractedNutrition.transFatG, null)
   assert.equal(mapped.micronutrients.vitaminC_mg, null)
   assert.deepEqual(mapped.allergens, ['milk', 'nuts'])
+})
+
+test('parseBarcodeListHtml extracts product name and keeps nutrition values null', () => {
+  const html = `
+    <h1 class="pageTitle">COCA COLA 330ML CAN - Barcode: 5449000000996</h2>
+    <table class="randomBarcodes">
+      <tr><th>Nr</th><th>Barcode</th><th>Product Name</th><th>Measure</th><th>Rating</th></tr>
+      <tr class="even">
+        <td>1</td>
+        <td> 5449000000996</td>
+        <td> COCA COLA 330ML CAN</td>
+        <td>ITEM</td>
+        <td>58</td>
+      </tr>
+      <tr class=" odd">
+        <td>2</td>
+        <td> 5449000000996</td>
+        <td> COKE 330ML</td>
+        <td>ITEM</td>
+        <td>7</td>
+      </tr>
+    </table>
+  `
+  const mapped = parseBarcodeListHtml('5449000000996', html)
+  assert.ok(mapped !== null)
+  assert.equal(mapped.extractedNutrition.productName, 'COCA COLA 330ML CAN')
+  assert.equal(mapped.extractedNutrition.servingSize, '330ML')
+  assert.equal(mapped.extractedNutrition.calories, null)
+  assert.equal(mapped.extractedNutrition.totalSugarG, null)
+  assert.ok(mapped.warnings[0].includes('barcode-list.com'))
+})
+
+test('parseBarcodeListHtml returns null for empty search results', () => {
+  const html = `
+    <h1 class="pageTitle">Search For:8901063092617</h2>
+    <p>Search Results For <b>Barcode: 8901063092617</b></p>
+  `
+  assert.equal(parseBarcodeListHtml('8901063092617', html), null)
 })

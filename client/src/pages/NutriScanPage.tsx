@@ -238,7 +238,7 @@ export function NutriScanPage() {
         <Card>
           <CardHeader
             title="Scan Product Barcode (India & Global)"
-            subtitle="Look up packaged foods via Open Food Facts (EAN-13 / UPC)"
+            subtitle="Look up packaged foods via Open Food Facts & barcode-list.com (EAN-13 / UPC)"
             action={
               <Barcode className="h-4 w-4 text-brand-green-dark" />
             }
@@ -278,8 +278,9 @@ export function NutriScanPage() {
             </button>
 
             <p className="text-[11px] text-ink-muted">
-              Powered by Open Food Facts (ODbL). If a local item is missing,
-              use the label photo OCR uploader next to it.
+              Powered by Open Food Facts (ODbL) with barcode-list.com fallback.
+              If nutrition facts are missing, enter them below or scan the label
+              photo.
             </p>
           </CardBody>
         </Card>
