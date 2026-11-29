@@ -613,6 +613,7 @@ export async function uploadLabReport(file: File): Promise<LabReport> {
 export async function confirmLabReport(
   reportId: string,
   markers: LabMarker[],
+  fileName?: string,
 ): Promise<LabReport> {
   if (IS_MOCK_API) {
     const state = readMockState()
@@ -620,6 +621,7 @@ export async function confirmLabReport(
     if (idx === -1) throw new Error('Report not found.')
     const updated: LabReport = {
       ...state.reports[idx],
+      ...(fileName ? { fileName } : {}),
       status: 'confirmed',
       markers: markers.map((m) => ({ ...m, confirmed: true })),
     }
@@ -631,8 +633,56 @@ export async function confirmLabReport(
     const { data } = await apiClient.post<{
       success: boolean
       data: { report: LabReport }
-    }>(`/reports/${reportId}/confirm`, { markers })
+    }>(`/reports/${reportId}/confirm`, {
+      markers,
+      ...(fileName ? { fileName } : {}),
+    })
     return data.data.report
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error))
+  }
+}
+
+export async function renameLabReport(
+  reportId: string,
+  fileName: string,
+): Promise<LabReport> {
+  const trimmed = fileName.trim()
+  if (!trimmed) {
+    throw new Error('Document name cannot be empty.')
+  }
+  if (IS_MOCK_API) {
+    const state = readMockState()
+    const idx = state.reports.findIndex((r) => r.id === reportId)
+    if (idx === -1) throw new Error('Report not found.')
+    const updated: LabReport = {
+      ...state.reports[idx],
+      fileName: trimmed,
+    }
+    state.reports[idx] = updated
+    writeMockState(state)
+    return updated
+  }
+  try {
+    const { data } = await apiClient.patch<{
+      success: boolean
+      data: { report: LabReport }
+    }>(`/reports/${reportId}`, { fileName: trimmed })
+    return data.data.report
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error))
+  }
+}
+
+export async function deleteLabReport(reportId: string): Promise<void> {
+  if (IS_MOCK_API) {
+    const state = readMockState()
+    state.reports = state.reports.filter((r) => r.id !== reportId)
+    writeMockState(state)
+    return
+  }
+  try {
+    await apiClient.delete(`/reports/${reportId}`)
   } catch (error) {
     throw new Error(getApiErrorMessage(error))
   }

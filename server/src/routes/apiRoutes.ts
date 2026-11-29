@@ -17,7 +17,9 @@ import {
 import { generateRecommendations } from '../controllers/recommendationController.js'
 import {
   confirmReport,
+  deleteReport,
   getReport,
+  renameReport,
   uploadReport,
 } from '../controllers/reportController.js'
 import { getTrends } from '../controllers/trackingController.js'
@@ -97,6 +99,8 @@ apiRouter.post(
   uploadReport,
 )
 apiRouter.get('/reports/:id', requireAuth, getReport)
+apiRouter.patch('/reports/:id', requireAuth, renameReport)
+apiRouter.delete('/reports/:id', requireAuth, deleteReport)
 apiRouter.post('/reports/:id/confirm', requireAuth, confirmReport)
 
 apiRouter.post('/chat', requireAuth, aiActionLimiter, sendChatMessage)

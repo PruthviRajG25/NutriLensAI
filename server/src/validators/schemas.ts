@@ -67,6 +67,7 @@ export const generateRecommendationsSchema = z.object({
 })
 
 export const confirmReportSchema = z.object({
+  fileName: z.string().trim().min(1).max(200).optional(),
   markers: z
     .array(
       z.object({
@@ -78,8 +79,16 @@ export const confirmReportSchema = z.object({
         uncertain: z.boolean().optional(),
       }),
     )
-    .min(1)
+    .min(0)
     .max(100),
+})
+
+export const renameReportSchema = z.object({
+  fileName: z
+    .string()
+    .trim()
+    .min(1, 'Document name is required.')
+    .max(200, 'Document name must be 200 characters or less.'),
 })
 
 export const chatSchema = z.object({

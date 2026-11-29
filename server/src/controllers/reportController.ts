@@ -5,7 +5,10 @@ import { LabMarkerModel } from '../models/LabMarker.js'
 import { LabReportModel } from '../models/LabReport.js'
 import type { AuthenticatedRequest } from '../types/auth.js'
 import { AppError } from '../utils/AppError.js'
-import { confirmReportSchema } from '../validators/schemas.js'
+import {
+  confirmReportSchema,
+  renameReportSchema,
+} from '../validators/schemas.js'
 
 export async function uploadReport(
   req: AuthenticatedRequest,
@@ -153,23 +156,50 @@ export async function confirmReport(
       throw new AppError(404, 'NOT_FOUND', 'Laboratory report not found.')
     }
 
+    const keepIds: mongoose.Types.ObjectId[] = []
     for (const marker of parsed.markers) {
-      if (!mongoose.isValidObjectId(marker.id)) continue
-      await LabMarkerModel.findOneAndUpdate(
-        { _id: marker.id, reportId: report._id, userId },
-        {
-          $set: {
-            markerName: marker.markerName,
-            value: marker.value,
-            unit: marker.unit,
-            referenceRange: marker.referenceRange,
-            uncertain: Boolean(marker.uncertain),
-            confirmed: true,
+      if (mongoose.isValidObjectId(marker.id)) {
+        const updated = await LabMarkerModel.findOneAndUpdate(
+          { _id: marker.id, reportId: report._id, userId },
+          {
+            $set: {
+              markerName: marker.markerName,
+              value: marker.value,
+              unit: marker.unit,
+              referenceRange: marker.referenceRange,
+              uncertain: Boolean(marker.uncertain),
+              confirmed: true,
+            },
           },
-        },
-      )
+          { new: true },
+        )
+        if (updated) {
+          keepIds.push(updated._id)
+        }
+      } else {
+        const created = await LabMarkerModel.create({
+          userId,
+          reportId: report._id,
+          markerName: marker.markerName,
+          value: marker.value,
+          unit: marker.unit,
+          referenceRange: marker.referenceRange,
+          uncertain: Boolean(marker.uncertain),
+          confirmed: true,
+        })
+        keepIds.push(created._id)
+      }
     }
 
+    await LabMarkerModel.deleteMany({
+      reportId: report._id,
+      userId,
+      _id: { $nin: keepIds },
+    })
+
+    if (parsed.fileName) {
+      report.fileName = parsed.fileName
+    }
     report.status = 'confirmed'
     await report.save()
 
@@ -199,6 +229,90 @@ export async function confirmReport(
             confirmed: mk.confirmed,
           })),
         },
+      },
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
+export async function renameReport(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.user?.id
+    const { id } = req.params
+    if (!userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.')
+    if (!mongoose.isValidObjectId(id)) {
+      throw new AppError(400, 'INVALID_ID', 'Invalid report identifier.')
+    }
+
+    const parsed = renameReportSchema.parse(req.body)
+    const report = await LabReportModel.findOneAndUpdate(
+      { _id: id, userId },
+      { $set: { fileName: parsed.fileName } },
+      { new: true },
+    )
+    if (!report) {
+      throw new AppError(404, 'NOT_FOUND', 'Laboratory report not found.')
+    }
+
+    const markers = await LabMarkerModel.find({ reportId: report._id, userId })
+
+    res.status(200).json({
+      success: true,
+      data: {
+        report: {
+          id: report.id,
+          fileName: report.fileName,
+          reportDate: report.reportDate,
+          status: report.status,
+          extractionMethod: report.extractionMethod,
+          warnings: report.warnings,
+          createdAt: report.createdAt.toISOString(),
+          markers: markers.map((mk) => ({
+            id: mk.id,
+            markerName: mk.markerName,
+            value: mk.value,
+            unit: mk.unit,
+            referenceRange: mk.referenceRange,
+            uncertain: mk.uncertain,
+            confirmed: mk.confirmed,
+          })),
+        },
+      },
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
+export async function deleteReport(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.user?.id
+    const { id } = req.params
+    if (!userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.')
+    if (!mongoose.isValidObjectId(id)) {
+      throw new AppError(400, 'INVALID_ID', 'Invalid report identifier.')
+    }
+
+    const report = await LabReportModel.findOneAndDelete({ _id: id, userId })
+    if (!report) {
+      throw new AppError(404, 'NOT_FOUND', 'Laboratory report not found.')
+    }
+
+    await LabMarkerModel.deleteMany({ reportId: report._id, userId })
+
+    res.status(200).json({
+      success: true,
+      data: {
+        deletedId: report.id,
       },
     })
   } catch (err) {
