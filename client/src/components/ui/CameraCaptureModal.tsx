@@ -2,6 +2,7 @@ import {
   AlertCircle,
   Camera,
   Check,
+  Loader2,
   RefreshCw,
   RotateCcw,
   Upload,
@@ -36,6 +37,7 @@ export function CameraCaptureModal({
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>(
     'environment',
   )
+  const [retryTick, setRetryTick] = useState(0)
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [streamReady, setStreamReady] = useState(false)
   const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null)
@@ -67,14 +69,32 @@ export function CameraCaptureModal({
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: facingMode },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-          },
-          audio: false,
-        })
+        let stream: MediaStream
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: facingMode },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+            },
+            audio: false,
+          })
+        } catch (constraintErr) {
+          const errName =
+            constraintErr instanceof DOMException ? constraintErr.name : ''
+          if (
+            errName === 'OverconstrainedError' ||
+            errName === 'ConstraintNotSatisfiedError'
+          ) {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false,
+            })
+          } else {
+            throw constraintErr
+          }
+        }
+
         if (cancelled) {
           for (const track of stream.getTracks()) track.stop()
           return
@@ -85,11 +105,26 @@ export function CameraCaptureModal({
           await videoRef.current.play()
         }
         setStreamReady(true)
-      } catch {
+      } catch (err) {
         if (!cancelled) {
-          setCameraError(
-            'Camera access was unavailable or denied. Allow camera permissions or use "Capture via Device" below.',
-          )
+          const name = err instanceof DOMException ? err.name : ''
+          if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+            setCameraError(
+              'Camera permission was denied or requires a page reload. Allow camera access and click Retry Camera, or use "Capture via Device" below.',
+            )
+          } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+            setCameraError(
+              'No camera device was found on this system. Use "Capture via Device" below instead.',
+            )
+          } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+            setCameraError(
+              'Camera is in use by another app or tab. Close it and click Retry Camera.',
+            )
+          } else {
+            setCameraError(
+              'Camera access was unavailable or denied. Allow camera permissions or use "Capture via Device" below.',
+            )
+          }
         }
       }
     }
@@ -99,7 +134,7 @@ export function CameraCaptureModal({
       cancelled = true
       stopStream()
     }
-  }, [facingMode, previewUrl, stopStream])
+  }, [facingMode, previewUrl, retryTick, stopStream])
 
   useEffect(() => {
     return () => {
@@ -192,15 +227,24 @@ export function CameraCaptureModal({
                 className="h-72 w-full object-contain"
               />
             ) : (
-              <video
-                ref={videoRef}
-                className="h-72 w-full object-cover"
-                muted
-                playsInline
-              />
+              <>
+                <video
+                  ref={videoRef}
+                  onLoadedData={() => setStreamReady(true)}
+                  className="h-72 w-full object-cover"
+                  muted
+                  playsInline
+                />
+                {!streamReady && !cameraError ? (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#071422] text-xs text-slate-300">
+                    <Loader2 className="h-6 w-6 animate-spin text-brand-green" />
+                    <span>Starting camera preview...</span>
+                  </div>
+                ) : null}
+              </>
             )}
 
-            {!previewUrl && !cameraError ? (
+            {!previewUrl && !cameraError && streamReady ? (
               <button
                 type="button"
                 onClick={() =>
@@ -218,12 +262,22 @@ export function CameraCaptureModal({
           </div>
 
           {cameraError ? (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{cameraError}</span>
+            <div className="space-y-2">
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{cameraError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRetryTick((t) => t + 1)}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-navy-900 hover:bg-sky-soft"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Retry Camera</span>
+              </button>
             </div>
           ) : null}
 
