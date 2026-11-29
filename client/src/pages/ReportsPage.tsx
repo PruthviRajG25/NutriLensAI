@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  Camera,
   Check,
   CheckCircle2,
   FileText,
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { CameraCaptureModal } from '../components/ui/CameraCaptureModal'
 import { Card, CardBody, CardHeader } from '../components/ui/Card'
 import { StatePanel } from '../components/ui/StatePanel'
 import { StatusBadge } from '../components/ui/StatusBadge'
@@ -39,6 +41,7 @@ export function ReportsPage() {
 
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
+  const [cameraOpen, setCameraOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -88,11 +91,7 @@ export function ReportsPage() {
     }
   }, [])
 
-  async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-
+  async function processReportFile(file: File) {
     setError(null)
     const allowed = [
       'application/pdf',
@@ -124,6 +123,13 @@ export function ReportsPage() {
     } finally {
       setUploading(false)
     }
+  }
+
+  async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    await processReportFile(file)
   }
 
   function updateMarker(
@@ -290,33 +296,54 @@ export function ReportsPage() {
             </div>
           ) : null}
 
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface px-6 py-8 text-center transition-colors hover:border-brand-green hover:bg-brand-green-soft/30">
-            {uploading ? (
-              <>
-                <Loader2 className="h-8 w-8 animate-spin text-brand-green-dark" />
-                <p className="mt-2 text-sm font-medium text-navy-900">
-                  Extracting markers from report...
-                </p>
-              </>
-            ) : (
-              <>
-                <Upload className="h-8 w-8 text-brand-green-dark" />
-                <p className="mt-2 text-sm font-medium text-navy-900">
-                  Upload PDF or scanned image lab report
+          {uploading ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-brand-green/50 bg-surface px-6 py-8 text-center">
+              <Loader2 className="h-8 w-8 animate-spin text-brand-green" />
+              <p className="mt-2 text-sm font-medium text-navy-900">
+                Extracting markers from report...
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">
+                Preserving units and reference ranges from your document
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setCameraOpen(true)}
+                className="btn-glossy flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface px-4 py-7 text-center transition-colors hover:border-brand-green hover:bg-brand-green-soft/30"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-green-soft text-brand-green-dark dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <Camera className="h-6 w-6" />
+                </span>
+                <p className="mt-2.5 text-sm font-semibold text-navy-900">
+                  Open Camera
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Extracted markers require user review and confirmation
+                  Capture lab report with camera
                 </p>
-              </>
-            )}
-            <input
-              type="file"
-              accept="application/pdf,image/jpeg,image/png,image/webp"
-              onChange={(e) => void handleUpload(e)}
-              disabled={uploading}
-              className="sr-only"
-            />
-          </label>
+              </button>
+
+              <label className="btn-glossy flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface px-4 py-7 text-center transition-colors hover:border-sky-accent hover:bg-sky-soft/40">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-soft text-sky-accent dark:bg-sky-500/15 dark:text-sky-300">
+                  <Upload className="h-6 w-6" />
+                </span>
+                <p className="mt-2.5 text-sm font-semibold text-navy-900">
+                  Upload PDF or Image
+                </p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  Extracted markers require review &amp; confirmation
+                </p>
+                <input
+                  type="file"
+                  accept="application/pdf,image/jpeg,image/png,image/webp"
+                  onChange={(e) => void handleUpload(e)}
+                  disabled={uploading}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+          )}
         </CardBody>
       </Card>
 
@@ -648,6 +675,19 @@ export function ReportsPage() {
           )}
         </CardBody>
       </Card>
+
+      {cameraOpen ? (
+        <CameraCaptureModal
+          title="Capture Laboratory Report"
+          subtitle="Frame the lab report page clearly and take a photo"
+          fileNamePrefix="lab-report"
+          onCapture={(file) => {
+            setCameraOpen(false)
+            void processReportFile(file)
+          }}
+          onClose={() => setCameraOpen(false)}
+        />
+      ) : null}
     </div>
   )
 }

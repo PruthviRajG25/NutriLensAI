@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { BarcodeScannerModal } from '../components/nutriscan/BarcodeScannerModal'
+import { CameraCaptureModal } from '../components/ui/CameraCaptureModal'
 import { Card, CardBody, CardHeader } from '../components/ui/Card'
 import { StatePanel } from '../components/ui/StatePanel'
 import { StatusBadge } from '../components/ui/StatusBadge'
@@ -59,6 +60,7 @@ export function NutriScanPage() {
   const [uploading, setUploading] = useState(false)
   const [lookingUpBarcode, setLookingUpBarcode] = useState(false)
   const [scannerOpen, setScannerOpen] = useState(false)
+  const [labelCameraOpen, setLabelCameraOpen] = useState(false)
   const [barcodeInput, setBarcodeInput] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -92,11 +94,7 @@ export function NutriScanPage() {
     }
   }, [])
 
-  async function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-
+  async function processFoodLabelFile(file: File) {
     setError(null)
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       setError('Please upload a JPG, PNG, or WebP food-label image.')
@@ -120,6 +118,13 @@ export function NutriScanPage() {
     } finally {
       setUploading(false)
     }
+  }
+
+  async function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    await processFoodLabelFile(file)
   }
 
   async function runBarcodeLookup(code: string) {
@@ -282,36 +287,57 @@ export function NutriScanPage() {
         <Card>
           <CardHeader
             title="Upload Packaged Food Label (OCR)"
-            subtitle="JPG, PNG, or WebP (max 5 MB). Missing values stay null — never 0."
+            subtitle="Take a camera photo or upload JPG, PNG, or WebP (max 5 MB). Missing values stay null."
           />
           <CardBody>
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface px-6 py-6 text-center transition-colors hover:border-brand-green hover:bg-brand-green-soft/30">
-              {uploading ? (
-                <>
-                  <Loader2 className="h-8 w-8 animate-spin text-brand-green-dark" />
-                  <p className="mt-2 text-sm font-medium text-navy-900">
-                    Running OCR extraction...
-                  </p>
-                </>
-              ) : (
-                <>
-                  <Upload className="h-8 w-8 text-brand-green-dark" />
-                  <p className="mt-2 text-sm font-medium text-navy-900">
-                    Click to select a food-label photo
+            {uploading ? (
+              <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-brand-green/50 bg-surface px-6 py-8 text-center">
+                <Loader2 className="h-8 w-8 animate-spin text-brand-green" />
+                <p className="mt-2 text-sm font-medium text-navy-900">
+                  Running OCR extraction...
+                </p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  Reading nutrition facts from your label image
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setLabelCameraOpen(true)}
+                  className="btn-glossy flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface px-4 py-6 text-center transition-colors hover:border-brand-green hover:bg-brand-green-soft/30"
+                >
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-green-soft text-brand-green-dark dark:bg-emerald-500/15 dark:text-emerald-300">
+                    <Camera className="h-6 w-6" />
+                  </span>
+                  <p className="mt-2.5 text-sm font-semibold text-navy-900">
+                    Open Camera
                   </p>
                   <p className="mt-1 text-xs text-ink-muted">
-                    Verify extracted nutrition values before calculating the score
+                    Capture label photo live
                   </p>
-                </>
-              )}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => void handleFileSelect(e)}
-                disabled={uploading}
-                className="sr-only"
-              />
-            </label>
+                </button>
+
+                <label className="btn-glossy flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface px-4 py-6 text-center transition-colors hover:border-sky-accent hover:bg-sky-soft/40">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-soft text-sky-accent dark:bg-sky-500/15 dark:text-sky-300">
+                    <Upload className="h-6 w-6" />
+                  </span>
+                  <p className="mt-2.5 text-sm font-semibold text-navy-900">
+                    Upload Label Photo
+                  </p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    Select JPG, PNG, or WebP
+                  </p>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => void handleFileSelect(e)}
+                    disabled={uploading}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
+            )}
           </CardBody>
         </Card>
       </div>
@@ -661,6 +687,19 @@ export function NutriScanPage() {
           ) : null}
         </CardBody>
       </Card>
+
+      {labelCameraOpen ? (
+        <CameraCaptureModal
+          title="Capture Food Label"
+          subtitle="Align the nutrition facts panel clearly and take a photo"
+          fileNamePrefix="food-label"
+          onCapture={(file) => {
+            setLabelCameraOpen(false)
+            void processFoodLabelFile(file)
+          }}
+          onClose={() => setLabelCameraOpen(false)}
+        />
+      ) : null}
     </div>
   )
 }
