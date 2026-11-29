@@ -1,6 +1,6 @@
 # NutriLens AI
 
-**AI-Powered Personalized Nutrition and Health Intelligence Platform** (5th Semester Mini Project).
+**AI-Powered Personalized Nutrition and Health Intelligence Platform**.
 
 ## Repository Structure
 
