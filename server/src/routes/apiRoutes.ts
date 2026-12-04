@@ -28,6 +28,7 @@ import {
   uploadReport,
 } from '../controllers/reportController.js'
 import { getTrends } from '../controllers/trackingController.js'
+import { runQuickVoiceAgent, type VoiceLang } from '../services/voiceAgentService.js'
 import { requireAuth } from '../middleware/authMiddleware.js'
 import {
   uploadImageMiddleware,
@@ -112,3 +113,20 @@ apiRouter.post('/reports/:id/confirm', requireAuth, confirmReport)
 
 apiRouter.post('/chat', requireAuth, aiActionLimiter, sendChatMessage)
 apiRouter.get('/tracking/trends', requireAuth, getTrends)
+
+apiRouter.post('/voice-agent/chat', (req, res) => {
+  const { message, language } = (req.body ?? {}) as {
+    message?: string
+    language?: VoiceLang
+  }
+  const clean = typeof message === 'string' ? message.trim() : ''
+  if (!clean) {
+    res.status(400).json({
+      success: false,
+      error: { code: 'VALIDATION_ERROR', message: 'message is required.' },
+    })
+    return
+  }
+  const result = runQuickVoiceAgent(clean, language ?? 'en')
+  res.status(200).json({ success: true, data: result })
+})
