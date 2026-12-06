@@ -3,7 +3,9 @@ import {
   ArrowUpRight,
   Calendar,
   ChevronRight,
+  Droplets,
   Flame,
+  Minus,
   Plus,
   Scale,
   ScanLine,
@@ -48,6 +50,8 @@ export function DashboardPage() {
     targets,
     todayCalories,
     todayProtein,
+    hydrationGlasses,
+    setHydrationGlasses,
     profileCompleteness,
     labReports,
     productScans,
@@ -297,6 +301,94 @@ export function DashboardPage() {
             <p className="mt-2 truncate text-xs text-muted">
               Goal: {profile.healthGoal}
             </p>
+          </div>
+        </div>
+
+        {/* Hydration & Macro Balance Strip */}
+        <div className="panel grid items-center gap-5 p-5 md:grid-cols-12">
+          <div className="flex items-center justify-between gap-4 md:col-span-5 md:border-r md:border-line md:pr-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-sage-bg text-sage-ink">
+                <Droplets className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[13px] font-semibold text-ink">
+                  Daily Hydration
+                </p>
+                <p className="text-[11px] text-muted tabular-nums">
+                  {hydrationGlasses} / 8 glasses ({(hydrationGlasses * 0.25).toFixed(2)} L)
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setHydrationGlasses(hydrationGlasses - 1)}
+                aria-label="Remove one glass of water"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-subtle text-ink hover:bg-sage-bg/60"
+              >
+                <Minus className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setHydrationGlasses(hydrationGlasses + 1)}
+                aria-label="Add one glass of water"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-green text-white hover:bg-green-deep"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 md:col-span-7">
+            <div>
+              <div className="flex justify-between text-[11px]">
+                <span className="font-medium text-muted">Protein</span>
+                <span className="font-semibold text-ink tabular-nums">
+                  {todayProtein} / {targets.proteinG}g
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+                <div
+                  className="animate-fill-in h-full rounded-full bg-green"
+                  style={{
+                    width: `${Math.min(100, Math.round((todayProtein / targets.proteinG) * 100))}%`,
+                  }}
+                />
+              </div>
+            </div>
+            <div>
+              <div className="flex justify-between text-[11px]">
+                <span className="font-medium text-muted">Fibre</span>
+                <span className="font-semibold text-ink tabular-nums">
+                  19 / {targets.fiberG}g
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+                <div
+                  className="animate-fill-in h-full rounded-full bg-sand-accent"
+                  style={{
+                    width: `${Math.min(100, Math.round((19 / targets.fiberG) * 100))}%`,
+                  }}
+                />
+              </div>
+            </div>
+            <div>
+              <div className="flex justify-between text-[11px]">
+                <span className="font-medium text-muted">Hydration</span>
+                <span className="font-semibold text-ink tabular-nums">
+                  {Math.min(100, Math.round((hydrationGlasses / 8) * 100))}%
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+                <div
+                  className="animate-fill-in h-full rounded-full bg-[#3f664b]"
+                  style={{
+                    width: `${Math.min(100, Math.round((hydrationGlasses / 8) * 100))}%`,
+                  }}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>

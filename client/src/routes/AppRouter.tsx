@@ -15,6 +15,7 @@ import { ReportsPage } from '../pages/ReportsPage'
 import { SettingsPage } from '../pages/SettingsPage'
 import { ShoppingPage } from '../pages/ShoppingPage'
 import { TrackingPage } from '../pages/TrackingPage'
+import { ProtectedRoute, PublicOnlyRoute } from './ProtectedRoute'
 
 export function AppRouter() {
   return (
@@ -22,30 +23,34 @@ export function AppRouter() {
       <WorkspaceProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/login" element={<AuthPage />} />
-            <Route path="/register" element={<AuthPage />} />
+            <Route element={<PublicOnlyRoute />}>
+              <Route path="/login" element={<AuthPage />} />
+              <Route path="/register" element={<AuthPage />} />
+            </Route>
             <Route
               path="/auth/google/callback"
               element={<GoogleCallbackPage />}
             />
 
-            <Route element={<DashboardLayout />}>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/analysis" element={<NutritionAnalysisPage />} />
-              <Route path="/nutriscan" element={<NutriScanPage />} />
-              <Route path="/scan" element={<NutriScanPage />} />
-              <Route path="/recommendations" element={<RecommendationsPage />} />
-              <Route path="/foods" element={<RecommendationsPage />} />
-              <Route path="/planner" element={<MealPlannerPage />} />
-              <Route path="/chat" element={<ChatPage />} />
-              <Route path="/assistant" element={<ChatPage />} />
-              <Route path="/reports" element={<ReportsPage />} />
-              <Route path="/tracking" element={<TrackingPage />} />
-              <Route path="/progress" element={<TrackingPage />} />
-              <Route path="/shopping" element={<ShoppingPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<DashboardLayout />}>
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/analysis" element={<NutritionAnalysisPage />} />
+                <Route path="/nutriscan" element={<NutriScanPage />} />
+                <Route path="/scan" element={<NutriScanPage />} />
+                <Route path="/recommendations" element={<RecommendationsPage />} />
+                <Route path="/foods" element={<RecommendationsPage />} />
+                <Route path="/planner" element={<MealPlannerPage />} />
+                <Route path="/chat" element={<ChatPage />} />
+                <Route path="/assistant" element={<ChatPage />} />
+                <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/tracking" element={<TrackingPage />} />
+                <Route path="/progress" element={<TrackingPage />} />
+                <Route path="/shopping" element={<ShoppingPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+              </Route>
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -3,6 +3,7 @@ import {
   ChevronDown,
   ChevronRight,
   Home,
+  LogOut,
   Menu,
   Moon,
   Search,
@@ -15,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useWorkspace } from '../../context/WorkspaceContext'
 import { FOOD_CATALOG } from '../../data/nutrilensData'
+import { useAuth } from '../../hooks/useAuth'
 import { useTheme } from '../../hooks/useTheme'
 import { PRIMARY_NAV_ITEMS } from './navItems'
 
@@ -26,6 +28,7 @@ interface TopBarProps {
 export function TopBar({ onOpenMenu, avatarSrc }: TopBarProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const { logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const {
     profile,
@@ -242,6 +245,18 @@ export function TopBar({ onOpenMenu, avatarSrc }: TopBarProps) {
                   >
                     <Settings className="h-3.5 w-3.5 text-muted" />
                     <span>Settings</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false)
+                      logout()
+                      navigate('/login', { replace: true })
+                    }}
+                    className="mt-1 flex w-full items-center gap-2 rounded-lg border-t border-line px-2.5 pt-2.5 pb-1.5 text-left text-xs font-medium text-danger-ink hover:bg-danger-bg/60"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>Sign out</span>
                   </button>
                 </div>
               ) : null}

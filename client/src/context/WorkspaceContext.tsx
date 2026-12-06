@@ -62,6 +62,7 @@ export type PlannerSlotsByDate = Record<
 interface WorkspaceState {
   profile: WorkspaceProfile
   loggedMeals: LoggedMealEntry[]
+  hydrationGlasses: number
   plannerByDate: PlannerSlotsByDate
   shoppingList: ShoppingListItem[]
   labReports: LabReportRecord[]
@@ -93,6 +94,7 @@ const DEFAULT_SETTINGS: WorkspaceSettings = {
 const DEFAULT_STATE: WorkspaceState = {
   profile: DEFAULT_PROFILE,
   loggedMeals: [],
+  hydrationGlasses: 6,
   plannerByDate: {},
   shoppingList: [],
   labReports: DEFAULT_LAB_REPORTS,
@@ -109,6 +111,10 @@ function loadInitialState(): WorkspaceState {
     return {
       profile: { ...DEFAULT_PROFILE, ...parsed.profile },
       loggedMeals: Array.isArray(parsed.loggedMeals) ? parsed.loggedMeals : [],
+      hydrationGlasses:
+        typeof parsed.hydrationGlasses === 'number'
+          ? parsed.hydrationGlasses
+          : 6,
       plannerByDate: parsed.plannerByDate ?? {},
       shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
       labReports:
@@ -181,6 +187,7 @@ interface WorkspaceContextValue extends WorkspaceState {
   selectedFood: FoodCatalogItem | null
   setSelectedFood: (food: FoodCatalogItem | null) => void
   updateProfile: (next: WorkspaceProfile) => void
+  setHydrationGlasses: (count: number) => void
   logFoodItem: (item: FoodCatalogItem) => void
   removeLoggedMeal: (id: string) => void
   addMealToPlan: (dateKey: string, slot: MealCategory, item: FoodCatalogItem) => void
@@ -235,6 +242,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = useCallback((next: WorkspaceProfile) => {
     setState((prev) => ({ ...prev, profile: next }))
+  }, [])
+
+  const setHydrationGlasses = useCallback((count: number) => {
+    const clamped = Math.max(0, Math.min(12, count))
+    setState((prev) => ({ ...prev, hydrationGlasses: clamped }))
   }, [])
 
   const logFoodItem = useCallback((item: FoodCatalogItem) => {
@@ -462,6 +474,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       selectedFood,
       setSelectedFood,
       updateProfile,
+      setHydrationGlasses,
       logFoodItem,
       removeLoggedMeal,
       addMealToPlan,
@@ -486,6 +499,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       logMealOpen,
       selectedFood,
       updateProfile,
+      setHydrationGlasses,
       logFoodItem,
       removeLoggedMeal,
       addMealToPlan,
@@ -507,11 +521,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       {/* Quick Food Detail Modal */}
       {selectedFood ? (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedFood.title}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-xs"
           onClick={() => setSelectedFood(null)}
         >
           <div
-            className="animate-rise-fast panel w-full max-w-lg overflow-hidden"
+            className="animate-rise-fast panel max-h-[90vh] w-full max-w-lg overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-52 w-full overflow-hidden bg-subtle">
@@ -556,6 +573,30 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
                   </p>
                 </div>
               </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-sage-bg px-2.5 py-1 text-[11px] font-semibold text-sage-ink tabular-nums">
+                  NutriScore {selectedFood.nutriScore}/100
+                </span>
+                <span className="rounded-full bg-sand-bg px-2.5 py-1 text-[11px] font-semibold text-sand-ink">
+                  {selectedFood.glycemicIndex} GI
+                </span>
+                <span className="rounded-full bg-subtle px-2.5 py-1 text-[11px] font-medium text-muted">
+                  Best: {selectedFood.bestTime}
+                </span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {selectedFood.micronutrients.map((micro) => (
+                  <span
+                    key={micro.name}
+                    className="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] text-ink"
+                  >
+                    <strong className="font-semibold">{micro.name}:</strong> {micro.amount}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-3 rounded-xl bg-sage-bg/50 px-3 py-2 text-xs text-sage-ink">
+                <strong>Nutrition insight:</strong> {selectedFood.nutritionTip}
+              </p>
               <div className="mt-4">
                 <p className="text-xs font-semibold text-ink">Key ingredients</p>
                 <ul className="mt-1.5 space-y-1 text-xs text-muted">

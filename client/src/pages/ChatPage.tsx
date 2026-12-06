@@ -1,17 +1,24 @@
 import {
+  Camera,
+  ImagePlus,
   Mic,
   MicOff,
+  Pill,
   Send,
   Sprout,
+  Stethoscope,
   Volume2,
   VolumeX,
   Zap,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useWorkspace } from '../context/WorkspaceContext'
 import {
+  analyzeImageWithVoiceAgent,
   askVoiceNutritionAgent,
+  speakInLanguage,
+  type ClinicalGuidance,
   type VoiceLang,
 } from '../services/voiceAgentService'
 import { cn } from '../utils/cn'
@@ -20,17 +27,20 @@ interface AssistantMessage {
   id: string
   role: 'user' | 'assistant'
   content: string
+  imagePreview?: string
   latencyMs?: number
   language?: VoiceLang
+  model?: string
+  clinicalGuidance?: ClinicalGuidance
 }
 
 const PROMPT_CHIPS = [
   '2 idlis and 1 bowl sambar',
-  'Is this snack a good everyday choice?',
+  'Vitamin D is 22 ng/mL — what doctor & supplement?',
+  'Low haemoglobin / fatigue — what should I do?',
   'Why did Honey Nut Granola receive 49/100?',
   'Compare these two breakfast cereals.',
-  'Explain the ingredients in simple terms.',
-  'Suggest a healthier alternative.',
+  'Acidity & bloating after dinner — advice?',
 ]
 
 interface BrowserSpeechRecognition {
@@ -45,36 +55,147 @@ interface BrowserSpeechRecognition {
 
 export function ChatPage() {
   const [searchParams] = useSearchParams()
-  const { profile, settings, updateSettings } = useWorkspace()
+  const { profile, labReports, settings, updateSettings } = useWorkspace()
   const firstName = profile.fullName.split(' ')[0] || 'Ananya'
 
   const [language, setLanguage] = useState<VoiceLang>(settings.voiceLanguage)
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [listening, setListening] = useState(false)
+  const [liveCamOpen, setLiveCamOpen] = useState(false)
   const [messages, setMessages] = useState<AssistantMessage[]>([
     {
       id: 'nutri-welcome',
       role: 'assistant',
-      content: `Hi ${firstName}! I’m Nutri with NutriVoice enabled. Ask me by voice or text about any meal, food label score, or lab marker—in English, Hindi, or Kannada.`,
+      content: `Hi ${firstName}! I’m Nutri powered by Ollama & NutriVoice. Ask me by voice, text, or live camera photo—and I’ll reply and speak in English, हिंदी, or ಕನ್ನಡ.`,
     },
   ])
 
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const handledQueryRef = useRef<string | null>(null)
+
+  const labSummary = useMemo(() => {
+    const r = labReports[0]
+    if (!r) return undefined
+    return r.markers
+      .map((m) => `${m.name}: ${m.value} ${m.unit} (${m.status})`)
+      .join('; ')
+  }, [labReports])
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
   function speakReply(text: string, lang: VoiceLang) {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const utter = new SpeechSynthesisUtterance(text)
-    utter.lang = lang === 'hi' ? 'hi-IN' : lang === 'kn' ? 'kn-IN' : 'en-IN'
-    utter.rate = 1.05
-    window.speechSynthesis.speak(utter)
+    speakInLanguage(text, lang)
+  }
+
+  async function handleImageUpload(file?: File) {
+    if (!file || sending) return
+    const reader = new FileReader()
+    reader.onload = async () => {
+      const base64 = String(reader.result || '')
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `user-img-${Date.now()}`,
+          role: 'user',
+          content: 'Analyze this food / label / lab report image',
+          imagePreview: base64,
+        },
+      ])
+      setSending(true)
+      const res = await analyzeImageWithVoiceAgent(
+        base64,
+        'Identify the food, nutrition label, or lab report in this image and give a quick, simple summary.',
+        language,
+      )
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `ai-img-${Date.now()}`,
+          role: 'assistant',
+          content: res.reply,
+          latencyMs: res.latencyMs,
+          language: res.language,
+          model: res.model,
+          clinicalGuidance: res.clinicalGuidance,
+        },
+      ])
+      setSending(false)
+      if (settings.voiceAutoSpeak) speakReply(res.reply, res.language)
+    }
+    reader.readAsDataURL(file)
+  }
+
+  async function toggleLiveCam() {
+    if (liveCamOpen) {
+      streamRef.current?.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
+      setLiveCamOpen(false)
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+      })
+      streamRef.current = stream
+      setLiveCamOpen(true)
+      setTimeout(() => {
+        if (videoRef.current) videoRef.current.srcObject = stream
+      }, 50)
+    } catch {
+      fileInputRef.current?.click()
+    }
+  }
+
+  async function snapAndAnalyze() {
+    const video = videoRef.current
+    if (!video || sending) return
+    const canvas = document.createElement('canvas')
+    canvas.width = video.videoWidth || 640
+    canvas.height = video.videoHeight || 480
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+    const base64 = canvas.toDataURL('image/jpeg', 0.85)
+    streamRef.current?.getTracks().forEach((t) => t.stop())
+    streamRef.current = null
+    setLiveCamOpen(false)
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `user-cam-${Date.now()}`,
+        role: 'user',
+        content: 'Live camera capture',
+        imagePreview: base64,
+      },
+    ])
+    setSending(true)
+    const res = await analyzeImageWithVoiceAgent(
+      base64,
+      'Analyze this live camera photo of food, a nutrition label, or a lab report.',
+      language,
+    )
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `ai-cam-${Date.now()}`,
+        role: 'assistant',
+        content: res.reply,
+        latencyMs: res.latencyMs,
+        language: res.language,
+        model: res.model,
+        clinicalGuidance: res.clinicalGuidance,
+      },
+    ])
+    setSending(false)
+    if (settings.voiceAutoSpeak) speakReply(res.reply, res.language)
   }
 
   async function submitPrompt(rawText: string, viaVoice = false) {
@@ -90,13 +211,15 @@ export function ChatPage() {
     setInput('')
     setSending(true)
 
-    const res = await askVoiceNutritionAgent(trimmed, language)
+    const res = await askVoiceNutritionAgent(trimmed, language, labSummary)
     const assistantMsg: AssistantMessage = {
       id: `ai-${Date.now()}`,
       role: 'assistant',
       content: res.reply,
       latencyMs: res.latencyMs,
       language: res.language,
+      model: res.model,
+      clinicalGuidance: res.clinicalGuidance,
     }
     setMessages((prev) => [...prev, assistantMsg])
     setSending(false)
@@ -243,6 +366,35 @@ export function ChatPage() {
           </div>
         </div>
 
+        {/* Live Camera Feed (Gemini Live Style) */}
+        {liveCamOpen ? (
+          <div className="relative border-b border-line bg-black">
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              className="h-56 w-full object-cover"
+            />
+            <div className="flex items-center justify-center gap-3 bg-black/75 py-2.5">
+              <button
+                type="button"
+                onClick={() => void snapAndAnalyze()}
+                className="btn-primary-forest rounded-full px-5 text-xs"
+              >
+                <Camera className="h-3.5 w-3.5" />
+                <span>Capture &amp; Analyze</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void toggleLiveCam()}
+                className="rounded-full bg-white/20 px-4 py-2 text-xs font-medium text-white hover:bg-white/30"
+              >
+                Close Camera
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         {/* Messages */}
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
           {messages.map((msg) => (
@@ -261,7 +413,53 @@ export function ChatPage() {
                     : 'border border-line bg-subtle/80 text-ink',
                 )}
               >
+                {msg.imagePreview ? (
+                  <img
+                    src={msg.imagePreview}
+                    alt="Uploaded food or lab report"
+                    className="mb-2 max-h-48 w-full rounded-xl object-cover"
+                  />
+                ) : null}
                 <p>{msg.content}</p>
+                {msg.clinicalGuidance ? (
+                  <div className="mt-3 space-y-2 rounded-xl border border-line bg-surface p-3 text-xs text-ink">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-green-deep">
+                        <Stethoscope className="h-3.5 w-3.5 text-green" />
+                        Consult: {msg.clinicalGuidance.doctorType}
+                      </span>
+                      <span
+                        className={cn(
+                          'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                          msg.clinicalGuidance.urgency === 'Prompt'
+                            ? 'bg-clay-bg text-clay-ink'
+                            : 'bg-sage-bg text-sage-ink',
+                        )}
+                      >
+                        {msg.clinicalGuidance.urgency}
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                        <Pill className="h-3.5 w-3.5 text-sand-ink" />
+                        <span>Supplement / Medication Options:</span>
+                      </p>
+                      <ul className="space-y-0.5 pl-5 text-muted">
+                        {msg.clinicalGuidance.supplementOptions.map((opt) => (
+                          <li key={opt} className="list-disc">
+                            {opt}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <p className="text-[11px] text-sage-ink">
+                      <strong>Food pairing:</strong> {msg.clinicalGuidance.dietaryAction}
+                    </p>
+                    <p className="border-t border-line pt-1.5 text-[10.5px] text-muted">
+                      {msg.clinicalGuidance.disclaimer}
+                    </p>
+                  </div>
+                ) : null}
                 {msg.role === 'assistant' ? (
                   <div className="mt-2 flex items-center gap-3 text-[11px] text-muted">
                     <button
@@ -307,7 +505,31 @@ export function ChatPage() {
           onSubmit={handleSubmit}
           className="border-t border-line bg-surface px-5 py-3.5"
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => void handleImageUpload(e.target.files?.[0])}
+            />
+            <button
+              type="button"
+              onClick={() => void toggleLiveCam()}
+              title="Live Camera Analysis (Gemini Live Style)"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-line bg-subtle px-3 text-xs font-semibold text-ink transition-colors hover:bg-sage-bg/60 hover:text-sage-ink"
+            >
+              <Camera className="h-4 w-4" />
+              <span className="hidden sm:inline">Live Cam</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              title="Upload Food / Lab Image"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-subtle text-ink transition-colors hover:bg-sage-bg/60 hover:text-sage-ink"
+            >
+              <ImagePlus className="h-4 w-4" />
+            </button>
             <button
               type="button"
               onClick={toggleMic}

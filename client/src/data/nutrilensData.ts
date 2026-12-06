@@ -1,7 +1,9 @@
 import almondsImg from '../assets/almonds.jpg'
 import berryOatsImg from '../assets/berry-oats.jpg'
+import bowlLeftImg from '../assets/bowl-left.jpg'
 import bowlRightImg from '../assets/bowl-right.jpg'
 import dishCholeImg from '../assets/dish-chole.jpg'
+import dishDosaImg from '../assets/dish-dosa.jpg'
 import dishIdliImg from '../assets/dish-idli.jpg'
 import dishSaladImg from '../assets/dish-salad.jpg'
 import fruitYogurtImg from '../assets/fruit-yogurt.jpg'
@@ -23,6 +25,11 @@ export interface FoodCatalogItem {
   fatG: number
   fiberG: number
   prepMin: number
+  nutriScore: number
+  glycemicIndex: 'Low' | 'Medium'
+  bestTime: string
+  nutritionTip: string
+  micronutrients: Array<{ name: string; amount: string }>
   image: string
   description: string
   ingredients: string[]
@@ -108,6 +115,15 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     fatG: 10,
     fiberG: 9,
     prepMin: 10,
+    nutriScore: 92,
+    glycemicIndex: 'Low',
+    bestTime: 'Morning (7:30 – 9:30 AM)',
+    nutritionTip: 'Soluble beta-glucan fibre slows glucose absorption and keeps you full for 4+ hours.',
+    micronutrients: [
+      { name: 'Magnesium', amount: '96 mg' },
+      { name: 'Iron', amount: '2.8 mg' },
+      { name: 'Omega-3 (ALA)', amount: '1.9 g' },
+    ],
     image: berryOatsImg,
     description:
       'Creamy rolled oats soaked with chia seeds, Greek yogurt, blueberries, raspberries, and toasted pumpkin seeds.',
@@ -131,6 +147,15 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     fatG: 4,
     fiberG: 6,
     prepMin: 25,
+    nutriScore: 89,
+    glycemicIndex: 'Low',
+    bestTime: 'Breakfast or Light Dinner',
+    nutritionTip: 'Natural fermentation boosts B-vitamin bioavailability and supports gut microbiome diversity.',
+    micronutrients: [
+      { name: 'Folate', amount: '58 mcg' },
+      { name: 'Potassium', amount: '410 mg' },
+      { name: 'Probiotics', amount: 'Natural' },
+    ],
     image: dishIdliImg,
     description:
       'Fermented rice-and-lentil steamed cakes paired with lentil vegetable sambar and fresh coconut chutney.',
@@ -153,6 +178,15 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     fatG: 14,
     fiberG: 11,
     prepMin: 25,
+    nutriScore: 94,
+    glycemicIndex: 'Low',
+    bestTime: 'Midday Lunch (12:30 – 2:00 PM)',
+    nutritionTip: 'Complete plant amino acid profile from quinoa + chickpeas, plus vitamin C from lemon to boost iron uptake.',
+    micronutrients: [
+      { name: 'Iron', amount: '4.6 mg' },
+      { name: 'Vitamin C', amount: '34 mg' },
+      { name: 'Folate', amount: '142 mcg' },
+    ],
     image: dishSaladImg,
     description:
       'Crisp spiced chickpeas over fluffy tri-color quinoa with cherry tomatoes, cucumber, avocado, and lemon-herb dressing.',
@@ -163,6 +197,68 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
       'Cold-pressed olive oil & lemon',
     ],
     tags: ['Vegan', 'Gluten-Free', 'Plant Protein'],
+  },
+  {
+    id: 'harvest-sweet-potato-bowl',
+    title: 'The Harvest Sweet Potato Bowl',
+    category: 'Lunch',
+    badge: 'ANTIOXIDANT',
+    badgeTone: 'sage',
+    calories: 445,
+    proteinG: 16,
+    carbsG: 58,
+    fatG: 15,
+    fiberG: 12,
+    prepMin: 25,
+    nutriScore: 95,
+    glycemicIndex: 'Low',
+    bestTime: 'Lunch (12:30 – 2:30 PM)',
+    nutritionTip: 'Rich in beta-carotene, potassium, and healthy avocado fats for sustained afternoon focus.',
+    micronutrients: [
+      { name: 'Vitamin A', amount: '780 mcg' },
+      { name: 'Potassium', amount: '690 mg' },
+      { name: 'Vitamin K', amount: '115 mcg' },
+    ],
+    image: harvestBowlImg,
+    description:
+      'Roasted sweet potato cubes, crispy spiced chickpeas, massaged kale, watermelon radish, quinoa, and fresh avocado.',
+    ingredients: [
+      'Roasted sweet potato (120 g)',
+      'Spiced chickpeas & quinoa (130 g)',
+      'Fresh kale, radish & avocado',
+    ],
+    tags: ['Vegan', 'High Fibre', 'Whole Foods'],
+  },
+  {
+    id: 'masala-dosa-chutney',
+    title: 'Crisp Masala Dosa & Sambar',
+    category: 'Breakfast',
+    badge: 'TRADITIONAL',
+    badgeTone: 'sand',
+    calories: 365,
+    proteinG: 10,
+    carbsG: 56,
+    fatG: 11,
+    fiberG: 6,
+    prepMin: 20,
+    nutriScore: 78,
+    glycemicIndex: 'Medium',
+    bestTime: 'Morning Breakfast',
+    nutritionTip: 'Pair with an extra bowl of lentil sambar to balance carbs with plant protein and fibre.',
+    micronutrients: [
+      { name: 'Iron', amount: '2.4 mg' },
+      { name: 'Potassium', amount: '390 mg' },
+      { name: 'Vitamin B6', amount: '0.3 mg' },
+    ],
+    image: dishDosaImg,
+    description:
+      'Golden fermented rice-lentil crepe filled with mildly spiced potato masala, served with sambar and coconut chutney.',
+    ingredients: [
+      'Fermented rice & urad dal dosa',
+      'Turmeric potato & onion filling (90 g)',
+      'Vegetable sambar & coconut chutney',
+    ],
+    tags: ['Vegetarian', 'Fermented', 'South Indian'],
   },
   {
     id: 'chana-roti',
@@ -176,6 +272,15 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     fatG: 11,
     fiberG: 12,
     prepMin: 30,
+    nutriScore: 86,
+    glycemicIndex: 'Low',
+    bestTime: 'Dinner (7:00 – 8:30 PM)',
+    nutritionTip: 'High-fibre chickpeas and whole wheat support steady overnight blood sugar and iron stores.',
+    micronutrients: [
+      { name: 'Iron', amount: '5.1 mg' },
+      { name: 'Folate', amount: '160 mcg' },
+      { name: 'Zinc', amount: '2.6 mg' },
+    ],
     image: dishCholeImg,
     description:
       'Slow-simmered Kabuli chana in tomato-ginger gravy served with two soft whole-wheat phulkas and crisp onion salad.',
@@ -198,6 +303,15 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     fatG: 22,
     fiberG: 7,
     prepMin: 25,
+    nutriScore: 84,
+    glycemicIndex: 'Low',
+    bestTime: 'Post-Workout or Dinner',
+    nutritionTip: '26 g of complete dairy protein supports muscle recovery and bone calcium needs.',
+    micronutrients: [
+      { name: 'Calcium', amount: '340 mg' },
+      { name: 'Vitamin B12', amount: '0.9 mcg' },
+      { name: 'Phosphorus', amount: '280 mg' },
+    ],
     image: bowlRightImg,
     description:
       'Charred tandoori-spiced paneer cubes over brown rice and sautéed bell peppers with mint-yogurt drizzle.',
@@ -207,6 +321,37 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
       'Bell peppers, red onion & mint chutney',
     ],
     tags: ['Vegetarian', 'High Protein', 'Calcium'],
+  },
+  {
+    id: 'mediterranean-grain-bowl',
+    title: 'Herb Millet & Veggie Buddha Bowl',
+    category: 'Lunch',
+    badge: 'BALANCED',
+    badgeTone: 'sage',
+    calories: 390,
+    proteinG: 15,
+    carbsG: 50,
+    fatG: 13,
+    fiberG: 9,
+    prepMin: 20,
+    nutriScore: 91,
+    glycemicIndex: 'Low',
+    bestTime: 'Lunch (1:00 – 2:30 PM)',
+    nutritionTip: 'Millet and colourful cruciferous vegetables provide prebiotic fibre for digestive comfort.',
+    micronutrients: [
+      { name: 'Magnesium', amount: '88 mg' },
+      { name: 'Vitamin C', amount: '42 mg' },
+      { name: 'Potassium', amount: '520 mg' },
+    ],
+    image: bowlLeftImg,
+    description:
+      'Warm foxtail millet tossed with roasted seasonal greens, edamame, sesame seeds, and citrus tahini dressing.',
+    ingredients: [
+      'Steamed foxtail millet (130 g)',
+      'Edamame & roasted greens (100 g)',
+      'Toasted sesame & lemon tahini',
+    ],
+    tags: ['Vegan', 'Gluten-Free', 'Gut Friendly'],
   },
   {
     id: 'fruit-yogurt-bowl',
@@ -220,6 +365,15 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     fatG: 6,
     fiberG: 4,
     prepMin: 5,
+    nutriScore: 90,
+    glycemicIndex: 'Low',
+    bestTime: 'Afternoon Snack (4:00 – 5:30 PM)',
+    nutritionTip: 'Probiotic Greek yogurt + pomegranate polyphenols curb evening sugar cravings naturally.',
+    micronutrients: [
+      { name: 'Calcium', amount: '210 mg' },
+      { name: 'Vitamin C', amount: '28 mg' },
+      { name: 'Probiotics', amount: 'Live cultures' },
+    ],
     image: fruitYogurtImg,
     description:
       'Thick strained yogurt swirled with ripe mango cubes, ruby pomegranate arils, and fresh mint leaves.',

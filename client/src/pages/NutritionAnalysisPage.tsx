@@ -316,6 +316,46 @@ export function NutritionAnalysisPage() {
         </div>
       </div>
 
+      {/* Lower: Micronutrient Coverage + Food to fuel your goals */}
+      <div className="panel p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-serif-display text-2xl text-heading">
+              Micronutrient &amp; Fibre Coverage
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Key vitamins and minerals estimated from your weekly food pattern and lab panel.
+            </p>
+          </div>
+          <span className="rounded-full bg-sand-bg px-3 py-1 text-[11px] font-semibold text-sand-ink">
+            Focus: Vitamin D &amp; Iron
+          </span>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { name: 'Dietary Fibre', pct: 78, note: '22 g / 28 g target', tone: 'bg-green' },
+            { name: 'Iron', pct: 72, note: '13 mg / 18 mg target', tone: 'bg-green' },
+            { name: 'Calcium', pct: 81, note: '810 mg / 1000 mg', tone: 'bg-green' },
+            { name: 'Vitamin D (Lab)', pct: 44, note: '22 ng/mL · Low', tone: 'bg-sand-accent' },
+          ].map((m) => (
+            <div key={m.name} className="rounded-xl border border-line bg-subtle/50 p-3.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-ink">{m.name}</span>
+                <span className="font-semibold text-muted tabular-nums">{m.pct}%</span>
+              </div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line">
+                <div
+                  className={cn('animate-fill-in h-full rounded-full', m.tone)}
+                  style={{ width: `${m.pct}%` }}
+                />
+              </div>
+              <p className="mt-1.5 text-[11px] text-muted">{m.note}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Lower: Food to fuel your goals + What to have less often */}
       <div className="space-y-4">
         <h2 className="font-serif-display text-2xl text-heading">

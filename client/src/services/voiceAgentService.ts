@@ -2,6 +2,14 @@ import { apiClient } from './apiClient'
 
 export type VoiceLang = 'en' | 'hi' | 'kn'
 
+export interface ClinicalGuidance {
+  doctorType: string
+  urgency: 'Routine' | 'Prompt'
+  supplementOptions: string[]
+  dietaryAction: string
+  disclaimer: string
+}
+
 export interface VoiceAgentReply {
   reply: string
   language: VoiceLang
@@ -13,6 +21,7 @@ export interface VoiceAgentReply {
     calories: number
     proteinG: number
   }>
+  clinicalGuidance?: ClinicalGuidance
 }
 
 const LOCAL_FOODS = [
@@ -185,17 +194,114 @@ function runLocalVoiceFallback(message: string, language: VoiceLang): VoiceAgent
     }
   }
 
+  if (lower.includes('vitamin d') || lower.includes('22 ng') || lower.includes('bone')) {
+    return {
+      reply:
+        'Vitamin D at 22 ng/mL is mildly insufficient (optimal: 30–100 ng/mL). Alongside morning sunlight and fortified foods, a clinician typically evaluates Cholecalciferol (Vitamin D3) supplementation.',
+      language: lang,
+      model: 'nutrivoice-clinical-instant',
+      latencyMs: Math.max(1, Math.round(performance.now() - start)),
+      clinicalGuidance: {
+        doctorType: 'General Physician or Endocrinologist',
+        urgency: 'Routine',
+        supplementOptions: [
+          'Cholecalciferol (Vitamin D3) 1,000–2,000 IU daily or clinician-prescribed 60,000 IU weekly',
+          'Take with a healthy-fat meal (e.g. almonds or yogurt) for better absorption',
+        ],
+        dietaryAction: '15–20 min morning sun exposure + fortified milk/yogurt.',
+        disclaimer: 'Educational guidance only — confirm exact dosage with your doctor.',
+      },
+    }
+  }
+
+  if (lower.includes('haemoglobin') || lower.includes('hemoglobin') || lower.includes('iron') || lower.includes('anemia') || lower.includes('fatigue')) {
+    return {
+      reply:
+        'Low haemoglobin or persistent fatigue often points to iron, folate, or B12 depletion. Pair iron-rich meals (chana masala, spinach, lentils) with Vitamin C and review your CBC + ferritin with a doctor.',
+      language: lang,
+      model: 'nutrivoice-clinical-instant',
+      latencyMs: Math.max(1, Math.round(performance.now() - start)),
+      clinicalGuidance: {
+        doctorType: 'General Physician or Hematologist',
+        urgency: 'Prompt',
+        supplementOptions: [
+          'Ferrous Ascorbate or Ferrous Bisglycinate + Folic Acid (if lab-confirmed iron deficiency)',
+          'Pair with Vitamin C (lemon/amla) and avoid tea/coffee within 1 hour of iron',
+        ],
+        dietaryAction: 'Include Chana Masala, quinoa, pumpkin seeds, and citrus-dressed greens.',
+        disclaimer: 'Never self-start high-dose iron without a ferritin/CBC check.',
+      },
+    }
+  }
+
+  if (lower.includes('hba1c') || lower.includes('glucose') || lower.includes('sugar') || lower.includes('diabetes')) {
+    return {
+      reply:
+        'Fasting glucose (normal 70–99 mg/dL) and HbA1c (<5.7%) measure glycemic control. Focus on low-GI, high-fibre meals and consult a specialist if readings stay elevated.',
+      language: lang,
+      model: 'nutrivoice-clinical-instant',
+      latencyMs: Math.max(1, Math.round(performance.now() - start)),
+      clinicalGuidance: {
+        doctorType: 'Endocrinologist / Diabetologist',
+        urgency: 'Prompt',
+        supplementOptions: [
+          'Physician-evaluated glycemic therapy (e.g. Metformin) when clinically indicated',
+          'Soluble fibre (beta-glucan oats / psyllium husk) before carb-heavy meals',
+        ],
+        dietaryAction: 'Swap sweetened granola for Wholegrain Rolled Oats (93/100) and walk 15 min after meals.',
+        disclaimer: 'Medication changes must always be supervised by your physician.',
+      },
+    }
+  }
+
+  if (lower.includes('vitamin b') || lower.includes('b12') || lower.includes('tingling') || lower.includes('numbness')) {
+    return {
+      reply:
+        'Low Vitamin B (especially B12, B6, or folate) can cause fatigue, low mood, or tingling. Vegetarian sources include fermented idli/dosa, paneer, yogurt, nutritional yeast, whole grains, and leafy greens.',
+      language: lang,
+      model: 'nutrivoice-clinical-instant',
+      latencyMs: Math.max(1, Math.round(performance.now() - start)),
+      clinicalGuidance: {
+        doctorType: 'General Physician or Neurologist (if tingling/numbness)',
+        urgency: 'Routine',
+        supplementOptions: [
+          'Methylcobalamin (Vitamin B12) 500–1,500 mcg or B-Complex (B1, B6, B9, B12)',
+          'Fortified nutritional yeast, dairy paneer, and yogurt',
+        ],
+        dietaryAction: 'Include fermented foods, paneer, and fortified dairy daily.',
+        disclaimer: 'Confirm B12 & folate levels with a clinician.',
+      },
+    }
+  }
+
+  if (lower.includes('acidity') || lower.includes('bloat') || lower.includes('reflux') || lower.includes('stomach')) {
+    return {
+      reply:
+        'Frequent acidity or bloating improves with smaller, earlier dinners, fermented foods like steamed idli, and avoiding late-night fried snacks.',
+      language: lang,
+      model: 'nutrivoice-clinical-instant',
+      latencyMs: Math.max(1, Math.round(performance.now() - start)),
+      clinicalGuidance: {
+        doctorType: 'Gastroenterologist',
+        urgency: 'Routine',
+        supplementOptions: [
+          'Short-term OTC alginate/antacid or clinician-guided PPI if symptoms persist >2 weeks',
+          'Probiotic yogurt / fermented batter foods',
+        ],
+        dietaryAction: 'Eat dinner 2.5–3 hours before sleep; choose Steamed Idli with Sambar.',
+        disclaimer: 'Seek prompt care for severe abdominal pain or persistent reflux.',
+      },
+    }
+  }
+
   let reply =
-    'Ask me about any meal (e.g. "2 idlis and 1 bowl sambar"), a food label score, or a lab marker like Vitamin D or HbA1c—I will give you a quick, precise breakdown.'
+    'Ask me about any meal (e.g. "2 idlis and 1 bowl sambar"), a food label score, or a lab marker like Vitamin D, Haemoglobin, B12, or HbA1c—I will give you a quick breakdown plus doctor & supplement guidance.'
   if (lower.includes('granola') || lower.includes('49/100') || lower.includes('65/100')) {
     reply =
       'Honey Nut Granola scores 49/100 (Grade D) mainly because 18% of its weight comes from added glucose & honey syrup (~9.8g added sugar per 45g serving) plus refined palmolein oil. Swap to Wholegrain Rolled Oats (93/100) for sustained energy.'
   } else if (lower.includes('compare') || lower.includes('cereal')) {
     reply =
       'Wholegrain Rolled Oats (93/100, 0g added sugar, 10.5g fibre/100g) beats Honey Nut Granola (49/100, 21.8g added sugar/100g) for steady blood sugar and higher satiety.'
-  } else if (lower.includes('vitamin d') || lower.includes('22 ng')) {
-    reply =
-      'Your sample Wellness Blood Panel shows Vitamin D at 22 ng/mL (reference: 30–100 ng/mL). 15–20 minutes of morning sunlight, fortified dairy/yogurt, and clinician-guided supplementation can help.'
   } else if (lower.includes('snack') || lower.includes('healthier') || lower.includes('alternative')) {
     reply =
       'Try Dry Roasted Almonds (82/100, 6g protein per 28g) or a Fresh Fruit & Yogurt Bowl (240 kcal, 13g protein) instead of sweetened granola.'
@@ -204,10 +310,10 @@ function runLocalVoiceFallback(message: string, language: VoiceLang): VoiceAgent
       'Ingredients are listed heaviest-first. Watch for free sugars (glucose syrup, honey, invert sugar) or palmolein oil in the top three items—whole grains, nuts, and pulses at the top indicate cleaner nutrition.'
   } else if (lang === 'hi') {
     reply =
-      'मैं न्यूट्रीवॉइस हूँ! मुझसे किसी भी भोजन (जैसे "2 इडली और 1 कटोरी सांभर"), फूड लेबल या लैब रिपोर्ट के बारे में पूछें।'
+      'मैं न्यूट्रीवॉइस हूँ! मुझसे किसी भी भोजन (जैसे "2 इडली और 1 कटोरी सांभर"), विटामिन D, हीमोग्लोबिन या डॉक्टर परामर्श के बारे में पूछें।'
   } else if (lang === 'kn') {
     reply =
-      'ನಾನು ನ್ಯೂಟ್ರಿವಾಯ್ಸ್! ನೀವು ತಿಂದ ಆಹಾರ (ಉದಾ: "2 ಇಡ್ಲಿ ಮತ್ತು 1 ಬೌಲ್ ಸಾಂಬಾರ್"), ಫುಡ್ ಲೇಬಲ್ ಅಥವಾ ಲ್ಯಾಬ್ ವರದಿಯ ಬಗ್ಗೆ ಕೇಳಿ.'
+      'ನಾನು ನ್ಯೂಟ್ರಿವಾಯ್ಸ್! ನೀವು ತಿಂದ ಆಹಾರ (ಉದಾ: "2 ಇಡ್ಲಿ ಮತ್ತು 1 ಬೌಲ್ ಸಾಂಬಾರ್"), ವಿಟಮಿನ್ D, ಹಿಮೋಗ್ಲೋಬಿನ್ ಅಥವಾ ವೈದ್ಯರ ಸಲಹೆಯ ಬಗ್ಗೆ ಕೇಳಿ.'
   }
 
   return {
@@ -221,12 +327,13 @@ function runLocalVoiceFallback(message: string, language: VoiceLang): VoiceAgent
 export async function askVoiceNutritionAgent(
   message: string,
   language: VoiceLang = 'en',
+  labContext?: string,
 ): Promise<VoiceAgentReply> {
   try {
     const res = await apiClient.post<{ success: boolean; data: VoiceAgentReply }>(
       '/voice-agent/chat',
-      { message, language },
-      { timeout: 2200 },
+      { message, language, labContext },
+      { timeout: 22000 },
     )
     if (res.data?.success && res.data.data?.reply) {
       return res.data.data
@@ -235,4 +342,89 @@ export async function askVoiceNutritionAgent(
     // Backend unavailable or timed out — use instant deterministic local engine
   }
   return runLocalVoiceFallback(message, language)
+}
+
+export async function analyzeImageWithVoiceAgent(
+  imageBase64: string,
+  prompt: string,
+  language: VoiceLang = 'en',
+): Promise<VoiceAgentReply> {
+  try {
+    const res = await apiClient.post<{ success: boolean; data: VoiceAgentReply }>(
+      '/voice-agent/vision',
+      { imageBase64, prompt, language },
+      { timeout: 20000 },
+    )
+    if (res.data?.success && res.data.data?.reply) {
+      return res.data.data
+    }
+  } catch {
+    // Fallback if backend is offline
+  }
+  return {
+    reply:
+      language === 'hi'
+        ? 'छवि प्राप्त हुई। सटीक विश्लेषण के लिए कृपया NutriLens सर्वर चालू करें या भोजन का नाम बताएं।'
+        : language === 'kn'
+          ? 'ಚಿತ್ರವನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ನಿಖರವಾದ ವಿಶ್ಲೇಷಣೆಗಾಗಿ ದಯವಿಟ್ಟು ಆಹಾರದ ಹೆಸರನ್ನು ಹೇಳಿ.'
+          : 'Image captured! Start the NutriLens server with Ollama (gemma4:e2b) for live visual food & label analysis.',
+    language,
+    model: 'nutrivoice-vision-offline',
+    latencyMs: 1,
+  }
+}
+
+export interface IndianFoodSearchResult {
+  barcode: string
+  name: string
+  brand: string
+  servingSize: string
+  calories: number | null
+  proteinG: number | null
+  carbsG: number | null
+  fatG: number | null
+  sugarG: number | null
+  sodiumMg: number | null
+  grade?: string
+  imageUrl?: string
+  source: string
+}
+
+export async function searchIndianFoods(
+  query: string,
+): Promise<IndianFoodSearchResult[]> {
+  try {
+    const res = await apiClient.get<{
+      success: boolean
+      data: { items: IndianFoodSearchResult[] }
+    }>('/nutriscan/search', { params: { q: query }, timeout: 8000 })
+    if (res.data?.success && Array.isArray(res.data.data?.items)) {
+      return res.data.data.items
+    }
+  } catch {
+    // Fallback below
+  }
+  return []
+}
+
+export function speakInLanguage(text: string, lang: VoiceLang): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+  window.speechSynthesis.cancel()
+  const utter = new SpeechSynthesisUtterance(text)
+  const targetLocale =
+    lang === 'hi' ? 'hi-IN' : lang === 'kn' ? 'kn-IN' : 'en-IN'
+  utter.lang = targetLocale
+  utter.rate = 1.02
+
+  const voices = window.speechSynthesis.getVoices()
+  const exact = voices.find((v) =>
+    v.lang.toLowerCase().startsWith(targetLocale.toLowerCase()),
+  )
+  const langPrefix = voices.find((v) =>
+    v.lang.toLowerCase().startsWith(lang.toLowerCase()),
+  )
+  if (exact) utter.voice = exact
+  else if (langPrefix) utter.voice = langPrefix
+
+  window.speechSynthesis.speak(utter)
 }

@@ -1,9 +1,11 @@
-import { ArrowRight, BookOpen, FileText, Lock, Upload } from 'lucide-react'
+import { ArrowRight, BookOpen, BotMessageSquare, FileText, Lock, Pill, Stethoscope, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { cn } from '../utils/cn'
 
 export function ReportsPage() {
+  const navigate = useNavigate()
   const { labReports, addLabReport } = useWorkspace()
   const [activeId, setActiveId] = useState(labReports[0]?.id ?? '')
   const [showGlossary, setShowGlossary] = useState(false)
@@ -222,6 +224,38 @@ export function ReportsPage() {
               </tbody>
             </table>
           </div>
+
+          {outRangeCount > 0 ? (
+            <div className="mt-5 grid gap-4 rounded-xl border border-line bg-subtle/60 p-4 md:grid-cols-12">
+              <div className="space-y-1.5 md:col-span-8">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-deep">
+                  <Stethoscope className="h-4 w-4 text-green" />
+                  <span>Recommended Doctor Consultation: General Physician or Endocrinologist</span>
+                </p>
+                <p className="inline-flex items-start gap-1.5 text-xs text-muted">
+                  <Pill className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sand-ink" />
+                  <span>
+                    <strong className="text-ink">Supplement guidance:</strong> Mildly low Vitamin D (22 ng/mL) is commonly addressed with Cholecalciferol (Vitamin D3) alongside morning sunlight and fortified dairy — confirm exact dosage with your physician.
+                  </span>
+                </p>
+              </div>
+              <div className="flex items-center md:col-span-4 md:justify-end">
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(
+                      '/chat?q=' +
+                        encodeURIComponent('Vitamin D is 22 ng/mL — what doctor & supplement?'),
+                    )
+                  }
+                  className="btn-primary-forest text-xs"
+                >
+                  <BotMessageSquare className="h-3.5 w-3.5" />
+                  <span>Ask Nutri for plan</span>
+                </button>
+              </div>
+            </div>
+          ) : null}
         </section>
       ) : null}
     </div>

@@ -7,11 +7,16 @@ import {
   FileText,
   ListChecks,
   ScanLine,
+  Search,
   Upload,
 } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useWorkspace } from '../context/WorkspaceContext'
+import {
+  searchIndianFoods,
+  type IndianFoodSearchResult,
+} from '../services/voiceAgentService'
 import { cn } from '../utils/cn'
 
 export function NutriScanPage() {
@@ -24,6 +29,9 @@ export function NutriScanPage() {
   const [openIngredientIdx, setOpenIngredientIdx] = useState<number | null>(0)
   const [showCompare, setShowCompare] = useState(false)
   const [uploadStatus, setUploadStatus] = useState<string | null>(null)
+  const [indianQuery, setIndianQuery] = useState('')
+  const [indianResults, setIndianResults] = useState<IndianFoodSearchResult[]>([])
+  const [searchingOff, setSearchingOff] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const selectedProductId = searchParams.get('product')
@@ -46,6 +54,15 @@ export function NutriScanPage() {
     if (!file) return
     setUploadStatus(`Scanned "${file.name}" — showing closest matched label profile.`)
     setSearchParams({ product: 'granola' })
+  }
+
+  async function handleIndianSearch(e?: React.FormEvent) {
+    e?.preventDefault()
+    if (!indianQuery.trim()) return
+    setSearchingOff(true)
+    const items = await searchIndianFoods(indianQuery.trim())
+    setIndianResults(items)
+    setSearchingOff(false)
   }
 
   return (
@@ -138,6 +155,58 @@ export function NutriScanPage() {
           {uploadStatus ? (
             <p className="mt-3 text-xs font-medium text-sage-ink">{uploadStatus}</p>
           ) : null}
+
+          {/* Open Food Facts India Search & Barcode Lookup */}
+          <form
+            onSubmit={(e) => void handleIndianSearch(e)}
+            className="mt-4 rounded-xl border border-line bg-subtle/60 p-3.5"
+          >
+            <p className="text-xs font-semibold text-ink">
+              Open Food Facts India — Barcode or Indian Food Search
+            </p>
+            <div className="mt-2 flex gap-2">
+              <input
+                type="text"
+                value={indianQuery}
+                onChange={(e) => setIndianQuery(e.target.value)}
+                placeholder="Search Amul, Saffola, Maggi, Toor Dal or barcode (e.g. 8901725111014)..."
+                className="h-9 flex-1 rounded-lg border border-line bg-surface px-3 text-xs text-ink outline-none focus:border-green"
+              />
+              <button
+                type="submit"
+                disabled={searchingOff}
+                className="btn-primary-forest min-h-9 px-3.5 text-xs"
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>{searchingOff ? 'Searching...' : 'Search'}</span>
+              </button>
+            </div>
+            {indianResults.length > 0 ? (
+              <div className="mt-3 max-h-44 space-y-1.5 overflow-y-auto">
+                {indianResults.map((item) => (
+                  <div
+                    key={`${item.barcode}-${item.name}`}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-ink">
+                        {item.name}
+                      </p>
+                      <p className="truncate text-[11px] text-muted">
+                        {item.brand} · {item.barcode || 'OFF India'} ·{' '}
+                        {item.calories ?? '—'} kcal / {item.servingSize}
+                      </p>
+                    </div>
+                    {item.grade ? (
+                      <span className="shrink-0 rounded-full bg-sage-bg px-2 py-0.5 text-[10px] font-semibold text-sage-ink">
+                        Grade {item.grade}
+                      </span>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </form>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <button

@@ -2,6 +2,7 @@ import { ArrowUpRight, Sprout, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { cn } from '../../utils/cn'
+import { BrandLogo } from '../ui/BrandLogo'
 import { PRIMARY_NAV_ITEMS, type NavItem } from './navItems'
 
 interface SidebarProps {
@@ -19,23 +20,13 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col border-r border-line bg-surface text-ink">
       {/* Brand Lockup */}
-      <div className="flex items-center justify-between px-5 pt-5 pb-4">
+      <div className="flex items-center justify-between px-4 pt-4 pb-3">
         <Link
           to="/dashboard"
           onClick={onNavigate}
-          className="group flex items-center gap-3"
+          className="group flex items-center"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-deep text-white shadow-xs transition-transform duration-200 group-hover:scale-105">
-            <Sprout className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div className="leading-tight">
-            <span className="font-serif-display block text-[20px] tracking-tight text-heading">
-              NutriLens <span className="text-green">AI</span>
-            </span>
-            <span className="block text-[9.5px] font-semibold tracking-[0.14em] text-muted uppercase">
-              Personal Nutrition
-            </span>
-          </div>
+          <BrandLogo className="h-13 w-auto max-w-[196px] object-contain group-hover:scale-[1.02]" />
         </Link>
       </div>
 

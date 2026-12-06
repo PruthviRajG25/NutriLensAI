@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import ananyaAvatar from '../assets/ananya.jpg'
 import { Sidebar } from '../components/navigation/Sidebar'
 import { TopBar } from '../components/navigation/TopBar'
+import { HelpChatbotFab } from '../components/ui/HelpChatbotFab'
 
 export function DashboardLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -34,6 +35,8 @@ export function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      <HelpChatbotFab />
     </div>
   )
 }
